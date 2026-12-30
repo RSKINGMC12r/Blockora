@@ -78,7 +78,7 @@ body.game-ready .app{opacity:1;transform:translateY(0)}
     <h1 class="intro-title">BLOCKORA</h1>
     <div class="intro-tag">THE DAILY BLOCK CHALLENGE</div>
     <p class="intro-copy">Think ahead. Place smart. Clear lines. Beat your best.</p>
-    <button class="intro-play" id="startBtn">LET'S PLAY <span aria-hidden="true">→</span></button>
+    <button type="button" class="intro-play" id="startBtn">LET'S PLAY <span aria-hidden="true">→</span></button>
     <div class="intro-foot">A LITTLE SPACE. A LOT OF STRATEGY.</div>
   </div>
 </div>
@@ -107,7 +107,8 @@ const shapes=[
 [[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[0,3]],
 [[0,0],[0,1],[0,2],[0,3],[0,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]]
 ];
-let grid,items=[],selected=-1,score=0,combo=0,level=1,justPlaced=new Set(),best=Number(localStorage.getItem('blockora-best')||0),sound=true,locked=false;
+let grid,items=[],selected=-1,score=0,combo=0,level=1,justPlaced=new Set(),best=0,sound=true,locked=false;
+try{best=Number(localStorage.getItem('blockora-best')||0)||0}catch(e){best=0}
 const $=id=>document.getElementById(id),board=$('board');
 $('best').textContent=best;
 function newGrid(){grid=Array.from({length:N},()=>Array(N).fill(null));score=0;combo=0;level=1;justPlaced.clear();selected=-1;items=[];fillPieces();render();stats();$('overlay').classList.remove('show');$('hint').textContent='Drag a piece onto the board. Every block must fit.'}
@@ -198,12 +199,15 @@ function canPlace(p,r,c){if(!Number.isInteger(r)||!Number.isInteger(c))return fa
 function place(r,c){if(locked)return;if(selected<0||!items[selected]||items[selected].used){$('hint').textContent='Pick one of the pieces below first.';return}let p=items[selected];if(!canPlace(p,r,c)){$('hint').textContent='That piece does not fit there.';return}
 p.shape.forEach(([y,x])=>{grid[r+y][c+x]=p.color;justPlaced.add((r+y)+','+(c+x))});let earned=p.shape.length*10;let rows=[],cols=[];for(let y=0;y<N;y++)if(grid[y].every(Boolean))rows.push(y);for(let x=0;x<N;x++)if(grid.every(row=>row[x]))cols.push(x);
 if(rows.length||cols.length){combo++;let lineCount=rows.length+cols.length;let cleared=new Set();rows.forEach(y=>{for(let x=0;x<N;x++)cleared.add(y+','+x)});cols.forEach(x=>{for(let y=0;y<N;y++)cleared.add(y+','+x)});let linePoints=lineCount*100;let multiBonus=Math.max(0,lineCount-1)*75;let comboBonus=(combo-1)*50;earned+=linePoints+multiBonus+comboBonus;cleared.forEach(key=>{let [y,x]=key.split(',').map(Number);grid[y][x]=null});$('hint').textContent='+'+earned+' points · '+lineCount+' line'+(lineCount>1?'s':'')+' cleared'+(combo>1?' · '+combo+'× COMBO':'')+'!';toast('+'+earned+' POINTS');}else{combo=0;$('hint').textContent='+'+earned+' points · Nice placement!'}score+=earned;let nextLevel=Math.floor(score/500)+1;if(nextLevel>level){let gained=nextLevel-level;let bonus=gained*150;score+=bonus;level=nextLevel;earned+=bonus;$('hint').textContent='LEVEL UP! +'+bonus+' bonus points';toast('LEVEL '+level+' · +'+bonus+' BONUS');}
-p.used=true;selected=-1;if(score>best){best=score;localStorage.setItem('blockora-best',best)}if(items.every(x=>x.used))fillPieces();stats();render();if(!hasMove()){gameOver()}}
+p.used=true;selected=-1;if(score>best){best=score;try{localStorage.setItem('blockora-best',best)}catch(e){}}if(items.every(x=>x.used))fillPieces();stats();render();if(!hasMove()){gameOver()}}
 function hasMove(){return items.some(p=>!p.used&&grid.some((row,r)=>row.some((_,c)=>canPlace(p,r,c))))}
 function gameOver(){locked=true;$('modalTitle').textContent='No more moves';$('modalText').innerHTML='Your score: <b>'+score+'</b><br>Best score: <span class="best">'+best+'</span><br>Level reached: <b>'+level+'</b><br><br>Every great run starts with one more try.';$('modalBtn').textContent='PLAY AGAIN';$('overlay').classList.add('show')}
 function toast(t){let el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),950)}
 function startIntro(){const intro=$('intro');if(!intro||intro.classList.contains('hide'))return;intro.classList.add('hide');document.body.classList.add('game-ready');setTimeout(()=>intro.remove(),700)}
-$('startBtn').onclick=startIntro;
+const startButton=$('startBtn');
+if(startButton){startButton.addEventListener('click',startIntro);startButton.addEventListener('pointerup',startIntro);}
+// Reveal the game if the intro script or storage is interrupted.
+window.addEventListener('load',()=>{if(!document.body.classList.contains('game-ready')){setTimeout(()=>{if(!document.body.classList.contains('game-ready')){document.body.classList.add('game-ready');}},12000)}});
 $('newBtn').onclick=()=>{locked=false;newGrid()};$('modalBtn').onclick=()=>{locked=false;newGrid()};$('closeBtn').onclick=()=>{$('overlay').classList.remove('show')};
 $('howBtn').onclick=()=>{$('modalTitle').textContent='How to play';$('modalText').innerHTML='1. Drag a piece onto the board. Every block must fit inside an empty cell.<br>2. Each placed block earns <b>10 points</b>.<br>3. Each cleared row or column earns <b>100 points</b>.<br>4. Each extra line cleared together adds <b>75 bonus points</b>.<br>5. Consecutive clears add <b>50 combo points</b> per combo level.<br>6. Every 500 points advances your level and awards <b>150 bonus points</b>.<br><br>Plan ahead and build your streak!';$('modalBtn').textContent='GOT IT';$('modalBtn').onclick=()=>{$('overlay').classList.remove('show');$('modalBtn').textContent='PLAY AGAIN';$('modalBtn').onclick=()=>{locked=false;newGrid()}};$('overlay').classList.add('show')};
 $('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').textContent=sound?'♫':'♪';toast(sound?'Sound on':'Sound off')};
