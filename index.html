@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#f5f7fb">
 <meta name="description" content="Blockora — a satisfying block puzzle. Place pieces, clear lines, and chase your best score.">
 <title>Blockora — Block Puzzle</title>
 <style>
@@ -46,11 +46,45 @@ header{display:flex;align-items:center;justify-content:space-between}.brand{disp
 .cell.drop-invalid{background:#ff7caa!important;opacity:.85}.mini{width:clamp(15px,4.2vw,20px);height:clamp(15px,4.2vw,20px);border-radius:4px;box-shadow:inset 0 1px 1px #ffffff66,0 2px 4px #0004}.piece-slot .piece{transform:scale(1);}.actions{display:flex;gap:10px}.action{flex:1;border:0;border-radius:14px;padding:13px 14px;font-weight:850;font-size:13px;color:#071521;background:linear-gradient(110deg,var(--cyan),#80b7ff);box-shadow:0 6px 18px #56cfc533}.action.secondary{background:#ffffff0b;color:var(--ink);border:1px solid #ffffff18;box-shadow:none}.action:active,.iconbtn:active{transform:scale(.97)}.footer{text-align:center;color:#71819e;font-size:10px;letter-spacing:1px;margin-top:auto}
 .overlay{position:fixed;inset:0;background:#050914d9;backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:24px;z-index:5}.overlay.show{display:flex}.modal{width:min(100%,360px);background:linear-gradient(145deg,#1b2a45,#10182a);border:1px solid #ffffff20;border-radius:24px;padding:25px;text-align:center;box-shadow:0 20px 70px #0009}.modal h2{font-size:27px;margin:0 0 8px}.modal p{color:var(--muted);line-height:1.5;font-size:13px}.modal .action{width:100%;margin-top:10px}.best{color:var(--gold);font-weight:800}.toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,20px);opacity:0;background:#e9fff9;color:#10232b;padding:10px 17px;border-radius:99px;font-size:12px;font-weight:900;transition:.2s;z-index:8;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(min-height:800px){.app{padding-top:25px;gap:17px}.piece-slot{height:116px}.game-wrap{padding:14px}.board{gap:5px}}
-</style>
+
+/* Bright, friendly puzzle-game visual refresh */
+:root{color-scheme:light;--bg:#f4f6fb;--panel:#ffffff;--panel2:#eef2f8;--ink:#243047;--muted:#8290a5;--cyan:#39c9a8;--blue:#648cff;--pink:#ff7895;--gold:#ffbd4a}
+html,body{background:linear-gradient(180deg,#eaf2ff 0%,#f5f7fb 42%,#f5f7fb 100%);color:var(--ink)}
+.app{gap:13px}
+.brand h1{color:#263650;font-size:23px;letter-spacing:1px}
+.brand small{color:#8492a8;letter-spacing:1.7px}
+.logo{border-radius:14px;background:linear-gradient(145deg,#55d9bb,#68a2ff);box-shadow:0 5px 14px #528de344}
+.iconbtn{background:#fff;color:#52627a;border:1px solid #e2e8f1;box-shadow:0 3px 10px #273b5a0b}
+.stats{gap:8px}
+.stat{background:#fff;border:1px solid #e6ebf3;border-radius:15px;box-shadow:0 4px 13px #2b42600b;padding:10px 5px}
+.stat span{color:#8a98ac;font-size:9px;letter-spacing:1.2px}
+.stat strong{color:#263650}
+.game-wrap{background:#fff;border:1px solid #e4eaf2;border-radius:22px;padding:10px;box-shadow:0 8px 24px #34496812}
+.board{gap:4px}
+.cell{background:#edf1f6;border:1px solid #e6ebf2;border-radius:5px;box-shadow:inset 0 1px 1px #fff}
+.cell.filled{border:0;background:linear-gradient(145deg,color-mix(in srgb,var(--block-color),white 18%),var(--block-color) 62%,color-mix(in srgb,var(--block-color),black 13%));box-shadow:inset 0 2px 1px #ffffff70,0 2px 3px #24304720}
+.cell.preview,.cell.drop-preview{background:#7de4ca!important;box-shadow:0 0 0 2px #35bd9b55}
+.cell.bad,.cell.drop-invalid{background:#ff9bb0!important}
+.hint{color:#8290a5;font-size:12px}
+.tray{gap:9px}
+.piece-slot{height:100px;background:#fff;border:1px solid #e4eaf2;border-radius:17px;box-shadow:0 4px 13px #3449680b}
+.piece-slot.selected{border-color:#48c9ad;background:#f0fffa;box-shadow:0 0 0 2px #48c9ad22,0 5px 14px #48c9ad16}
+.piece-slot.used{opacity:.18}
+.mini{border-radius:4px;box-shadow:inset 0 1px 1px #ffffff70,0 2px 3px #26365024}
+.actions{gap:9px}
+.action{background:linear-gradient(110deg,#4dd2b3,#62a3ff);color:#fff;box-shadow:0 5px 13px #4e9ed52c}
+.action.secondary{background:#fff;color:#586982;border:1px solid #e2e8f1;box-shadow:0 3px 10px #273b5a08}
+.footer{color:#a0aabd}
+.overlay{background:#26365066;backdrop-filter:blur(7px)}
+.modal{background:#fff;color:#263650;border:1px solid #e7edf5;box-shadow:0 18px 55px #26365030}
+.modal p{color:#78879c}
+.toast{background:#263650;color:#fff;box-shadow:0 6px 20px #26365030}
+@media(min-height:800px){.game-wrap{padding:12px}}
+\n</style>
 </head>
 <body>
 <main class="app">
-<header><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z" fill="#092039"/></svg></div><div><h1>BLOCKORA</h1><small>THE DAILY BLOCK CHALLENGE</small></div></div><button class="iconbtn" id="soundBtn" aria-label="Toggle sound">♫</button></header>
+<header><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z" fill="#092039"/></svg></div><div><h1>BLOCKORA</h1><small>ONE MORE ROUND</small></div></div><button class="iconbtn" id="soundBtn" aria-label="Toggle sound">♫</button></header>
 <section class="stats"><div class="stat"><span>SCORE</span><strong id="score">0</strong></div><div class="stat"><span>BEST</span><strong id="best">0</strong></div><div class="stat"><span>LEVEL</span><strong id="level">1</strong></div><div class="stat"><span>COMBO</span><strong id="combo">×0</strong></div></section>
 <section class="game-wrap"><div class="board" id="board" aria-label="10 by 10 game board"></div></section>
 <div class="hint" id="hint">Choose a piece, then tap the board to place it.</div>
