@@ -65,20 +65,21 @@ header{display:flex;align-items:center;justify-content:space-between}.brand{disp
 .intro-play{width:100%;max-width:260px;margin-top:10px;padding:16px 22px;border:0;border-radius:16px;color:#071521;font-size:14px;font-weight:950;letter-spacing:1px;background:linear-gradient(110deg,#64e4d2,#80b7ff);box-shadow:0 9px 28px #56cfc544;cursor:pointer;transition:transform .2s,filter .2s}
 .intro-play:active{transform:scale(.97);filter:brightness(.95)}
 .intro-foot{color:#71819e;font-size:10px;letter-spacing:2px;font-weight:700;margin-top:12px}
-.app{opacity:0;transform:translateY(9px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
-body.game-ready .app{opacity:1;transform:translateY(0)}
+.app{opacity:1;transform:translateY(0);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
+body.intro-active .app{opacity:0;pointer-events:none;transform:translateY(9px)}
+body.game-ready .app{opacity:1;pointer-events:auto;transform:translateY(0)}
 @media(prefers-reduced-motion:reduce){.intro-content,.intro-mark,.intro::before,.intro::after{animation:none!important}.intro,.app{transition:none!important}}
 
 </style>
 </head>
-<body>
+<body class="intro-active">
 <div class="intro" id="intro" aria-label="Blockora welcome screen">
   <div class="intro-content">
     <div class="intro-mark-wrap"><span class="orbit-tile tile-a"></span><span class="orbit-tile tile-b"></span><span class="orbit-tile tile-c"></span><div class="intro-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z" fill="#092039"/></svg></div></div>
     <h1 class="intro-title">BLOCKORA</h1>
     <div class="intro-tag">THE DAILY BLOCK CHALLENGE</div>
     <p class="intro-copy">Think ahead. Place smart. Clear lines. Beat your best.</p>
-    <button type="button" class="intro-play" id="startBtn">LET'S PLAY <span aria-hidden="true">→</span></button>
+    <button type="button" class="intro-play" id="startBtn" onclick="window.startBlockoraIntro && window.startBlockoraIntro()">LET'S PLAY <span aria-hidden="true">→</span></button>
     <div class="intro-foot">A LITTLE SPACE. A LOT OF STRATEGY.</div>
   </div>
 </div>
@@ -210,11 +211,24 @@ p.used=true;selected=-1;if(score>best){best=score;try{localStorage.setItem('bloc
 function hasMove(){return items.some(p=>!p.used&&grid.some((row,r)=>row.some((_,c)=>canPlace(p,r,c))))}
 function gameOver(){locked=true;$('modalTitle').textContent='No more moves';$('modalText').innerHTML='Your score: <b>'+score+'</b><br>Best score: <span class="best">'+best+'</span><br>Level reached: <b>'+level+'</b><br><br>Every great run starts with one more try.';$('modalBtn').textContent='PLAY AGAIN';$('overlay').classList.add('show')}
 function toast(t){let el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),950)}
-function startIntro(){const intro=$('intro');if(!intro||intro.classList.contains('hide'))return;intro.classList.add('hide');document.body.classList.add('game-ready');setTimeout(()=>intro.remove(),700)}
+function startIntro(){
+const intro=$('intro');
+document.body.classList.remove('intro-active');
+document.body.classList.add('game-ready');
+if(intro){intro.classList.add('hide');setTimeout(()=>intro.remove(),700);}
+}
+window.startBlockoraIntro=startIntro;
 const startButton=$('startBtn');
-if(startButton){startButton.addEventListener('click',startIntro);startButton.addEventListener('pointerup',startIntro);}
-// Reveal the game if the intro script or storage is interrupted.
-window.addEventListener('load',()=>{if(!document.body.classList.contains('game-ready')){setTimeout(()=>{if(!document.body.classList.contains('game-ready')){document.body.classList.add('game-ready');}},12000)}});
+if(startButton){
+startButton.addEventListener('click',startIntro);
+startButton.addEventListener('pointerup',startIntro);
+startButton.addEventListener('touchend',startIntro,{passive:true});
+}
+if(document.readyState==='complete'){
+setTimeout(()=>{if(document.body.classList.contains('intro-active'))startIntro()},15000);
+}else{
+window.addEventListener('load',()=>setTimeout(()=>{if(document.body.classList.contains('intro-active'))startIntro()},15000),{once:true});
+}
 $('newBtn').onclick=()=>{locked=false;newGrid()};$('modalBtn').onclick=()=>{locked=false;newGrid()};$('closeBtn').onclick=()=>{$('overlay').classList.remove('show')};
 $('howBtn').onclick=()=>{$('modalTitle').textContent='How to play';$('modalText').innerHTML='1. Drag a piece onto the board. Every block must fit inside an empty cell.<br>2. Each placed block earns <b>10 points</b>.<br>3. Each cleared row or column earns <b>100 points</b>.<br>4. Each extra line cleared together adds <b>75 bonus points</b>.<br>5. Consecutive clears add <b>50 combo points</b> per combo level.<br>6. Every 500 points advances your level and awards <b>150 bonus points</b>.<br><br>Plan ahead and build your streak!';$('modalBtn').textContent='GOT IT';$('modalBtn').onclick=()=>{$('overlay').classList.remove('show');$('modalBtn').textContent='PLAY AGAIN';$('modalBtn').onclick=()=>{locked=false;newGrid()}};$('overlay').classList.add('show')};
 $('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').textContent=sound?'♫':'♪';toast(sound?'Sound on':'Sound off')};
