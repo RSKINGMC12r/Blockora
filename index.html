@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Blockora — a satisfying block puzzle. Place pieces, clear lines, and chase your best score.">
+<title>Blockora — Block Puzzle</title>
+<style>
+:root{color-scheme:dark;--bg:#090d19;--panel:#121a2c;--panel2:#18233a;--ink:#f4f7ff;--muted:#91a0bb;--cyan:#64e4d2;--blue:#6e9bff;--pink:#ff7caa;--gold:#ffd477}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;background:radial-gradient(ellipse at 50% -15%,#263b67 0%,#111a30 35%,var(--bg) 75%);color:var(--ink)}
+body{min-height:100svh;display:flex;justify-content:center;overflow-x:hidden}.app{width:min(100%,520px);min-height:100svh;padding:18px 16px 24px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:10px}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#72f0d8,#4c7cff);display:grid;place-items:center;box-shadow:0 7px 25px #4d9bff55}.logo svg{width:25px;height:25px}.brand h1{font-size:22px;letter-spacing:.5px;margin:0;font-weight:900}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;font-weight:700}.iconbtn{border:1px solid #ffffff18;background:#ffffff0b;color:var(--ink);width:40px;height:40px;border-radius:13px;font-size:18px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}.stat{background:linear-gradient(145deg,#192640,#111a2d);border:1px solid #ffffff12;border-radius:15px;padding:10px 12px;text-align:center}.stat span{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1.5px}.stat strong{display:block;font-size:23px;margin-top:2px;font-variant-numeric:tabular-nums}
+.game-wrap{background:linear-gradient(145deg,#17233a,#10182a);border:1px solid #ffffff16;border-radius:22px;padding:12px;box-shadow:0 16px 50px #0005}.board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;touch-action:manipulation}.cell{border-radius:5px;background:linear-gradient(145deg,#24334d,#1b2941);border:1px solid #ffffff08;position:relative;transition:transform .12s,background .12s}.cell.filled{border:0;box-shadow:inset 0 1px 1px #ffffff55,0 2px 5px #0005}.cell.preview{background:#7ce8d6!important;opacity:.75;transform:scale(.94)}.cell.bad{background:#ff6e91!important;opacity:.75}.cell.pop{animation:pop .24s ease-out}@keyframes pop{50%{transform:scale(1.13);filter:brightness(1.5)}}
+.hint{height:18px;text-align:center;color:var(--muted);font-size:12px;font-weight:600}.tray{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.piece-slot{height:102px;background:#111a2c;border:1px solid #ffffff13;border-radius:16px;display:grid;place-items:center;position:relative;transition:.15s}.piece-slot.selected{border-color:var(--cyan);background:#173044;box-shadow:0 0 0 2px #64e4d222}.piece-slot.used{opacity:.2}.piece{display:grid;gap:3px;touch-action:none;cursor:pointer}.mini{width:clamp(15px,4.2vw,20px);height:clamp(15px,4.2vw,20px);border-radius:4px;box-shadow:inset 0 1px 1px #ffffff66,0 2px 4px #0004}.piece-slot .piece{transform:scale(1);}.actions{display:flex;gap:10px}.action{flex:1;border:0;border-radius:14px;padding:13px 14px;font-weight:850;font-size:13px;color:#071521;background:linear-gradient(110deg,var(--cyan),#80b7ff);box-shadow:0 6px 18px #56cfc533}.action.secondary{background:#ffffff0b;color:var(--ink);border:1px solid #ffffff18;box-shadow:none}.action:active,.iconbtn:active{transform:scale(.97)}.footer{text-align:center;color:#71819e;font-size:10px;letter-spacing:1px;margin-top:auto}
+.overlay{position:fixed;inset:0;background:#050914d9;backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:24px;z-index:5}.overlay.show{display:flex}.modal{width:min(100%,360px);background:linear-gradient(145deg,#1b2a45,#10182a);border:1px solid #ffffff20;border-radius:24px;padding:25px;text-align:center;box-shadow:0 20px 70px #0009}.modal h2{font-size:27px;margin:0 0 8px}.modal p{color:var(--muted);line-height:1.5;font-size:13px}.modal .action{width:100%;margin-top:10px}.best{color:var(--gold);font-weight:800}.toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,20px);opacity:0;background:#e9fff9;color:#10232b;padding:10px 17px;border-radius:99px;font-size:12px;font-weight:900;transition:.2s;z-index:8;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-height:800px){.app{padding-top:25px;gap:17px}.piece-slot{height:116px}.game-wrap{padding:14px}.board{gap:5px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z" fill="#092039"/></svg></div><div><h1>BLOCKORA</h1><small>THE DAILY BLOCK CHALLENGE</small></div></div><button class="iconbtn" id="soundBtn" aria-label="Toggle sound">♫</button></header>
+<section class="stats"><div class="stat"><span>SCORE</span><strong id="score">0</strong></div><div class="stat"><span>BEST</span><strong id="best">0</strong></div><div class="stat"><span>COMBO</span><strong id="combo">×0</strong></div></section>
+<section class="game-wrap"><div class="board" id="board" aria-label="10 by 10 game board"></div></section>
+<div class="hint" id="hint">Choose a piece, then tap the board to place it.</div>
+<section class="tray" id="tray" aria-label="Available pieces"></section>
+<div class="actions"><button class="action secondary" id="howBtn">HOW TO PLAY</button><button class="action" id="newBtn">NEW GAME ↻</button></div>
+<div class="footer">THINK AHEAD. CLEAR LINES. BEAT YOUR BEST.</div>
+</main>
+<div class="overlay" id="overlay"><div class="modal"><h2 id="modalTitle">Game over</h2><p id="modalText"></p><button class="action" id="modalBtn">PLAY AGAIN</button><button class="action secondary" id="closeBtn">CLOSE</button></div></div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+const N=10,colors=['#58d8ca','#7199ff','#ff83ae','#ffc66e','#ad8cff','#72d6ff'];
+const shapes=[
+[[0,0]],[[0,0],[0,1]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],
+[[0,0],[0,1],[1,0],[1,1]],
+[[0,0],[0,1],[0,2],[1,0]],[[0,0],[1,0],[1,1],[1,2]],
+[[0,0],[0,1],[1,1],[1,2]],[[0,1],[1,0],[1,1],[1,2]],
+[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],
+[[0,0],[1,0],[2,0],[2,1],[2,2]],[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]],
+[[0,0],[0,1],[0,2],[1,1],[2,1]],[[0,1],[1,0],[1,1],[1,2],[2,1]],
+[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[0,3]],
+[[0,0],[0,1],[0,2],[0,3],[0,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]]
+];
+let grid,items=[],selected=-1,score=0,combo=0,best=Number(localStorage.getItem('blockora-best')||0),sound=true,locked=false;
+const $=id=>document.getElementById(id),board=$('board');
+$('best').textContent=best;
+function newGrid(){grid=Array.from({length:N},()=>Array(N).fill(null));score=0;combo=0;selected=-1;items=[];fillPieces();render();stats();$('overlay').classList.remove('show');$('hint').textContent='Choose a piece, then tap the board to place it.'}
+function randomPiece(){let s=shapes[Math.floor(Math.random()*shapes.length)];return {shape:s.map(p=>[...p]),color:colors[Math.floor(Math.random()*colors.length)],used:false}}
+function fillPieces(){items=[randomPiece(),randomPiece(),randomPiece()]}
+function stats(){$('score').textContent=score;$('best').textContent=best;$('combo').textContent='×'+combo}
+function render(){board.innerHTML='';for(let r=0;r<N;r++)for(let c=0;c<N;c++){let el=document.createElement('div');el.className='cell';el.dataset.r=r;el.dataset.c=c;if(grid[r][c]){el.classList.add('filled');el.style.background=grid[r][c]}el.addEventListener('click',()=>place(r,c));board.appendChild(el)}renderTray()}
+function renderTray(){let tray=$('tray');tray.innerHTML='';items.forEach((p,i)=>{let slot=document.createElement('button');slot.className='piece-slot'+(p.used?' used':'')+(selected===i?' selected':'');slot.disabled=p.used;slot.setAttribute('aria-label','Piece '+(i+1));let h=Math.max(...p.shape.map(x=>x[0]))+1,w=Math.max(...p.shape.map(x=>x[1]))+1;let el=document.createElement('div');el.className='piece';el.style.gridTemplateColumns='repeat('+w+',var(--s,18px))';for(let r=0;r<h;r++)for(let c=0;c<w;c++){let b=document.createElement('div');b.className='mini';let yes=p.shape.some(x=>x[0]===r&&x[1]===c);b.style.visibility=yes?'visible':'hidden';if(yes)b.style.background=p.color;el.appendChild(b)}slot.appendChild(el);slot.addEventListener('click',()=>{selected=i;renderTray();$('hint').textContent='Now tap an empty area on the board.'});tray.appendChild(slot)})}
+function canPlace(p,r,c){return p.shape.every(([y,x])=>r+y<N&&c+x<N&&!grid[r+y][c+x])}
+function place(r,c){if(locked)return;if(selected<0||!items[selected]||items[selected].used){$('hint').textContent='Pick one of the pieces below first.';return}let p=items[selected];if(!canPlace(p,r,c)){$('hint').textContent='That piece does not fit there.';return}
+p.shape.forEach(([y,x])=>grid[r+y][c+x]=p.color);score+=p.shape.length;let rows=[],cols=[];for(let y=0;y<N;y++)if(grid[y].every(Boolean))rows.push(y);for(let x=0;x<N;x++)if(grid.every(row=>row[x]))cols.push(x);
+if(rows.length||cols.length){combo++;let cleared=new Set();rows.forEach(y=>{for(let x=0;x<N;x++)cleared.add(y+','+x)});cols.forEach(x=>{for(let y=0;y<N;y++)cleared.add(y+','+x)});score+=cleared.size*2+rows.length*10+cols.length*10+(combo>1?combo*5:0);cleared.forEach(key=>{let [y,x]=key.split(',').map(Number);grid[y][x]=null});$('hint').textContent='Nice clear! '+(rows.length+cols.length)+' line'+(rows.length+cols.length>1?'s':'')+' cleared.';toast('+'+(cleared.size*2+rows.length*10+cols.length*10)+' BONUS');}else{combo=0;$('hint').textContent='Good placement. Keep planning ahead.'}
+p.used=true;selected=-1;if(score>best){best=score;localStorage.setItem('blockora-best',best)}if(items.every(x=>x.used))fillPieces();stats();render();if(!hasMove()){gameOver()}}
+function hasMove(){return items.some(p=>!p.used&&grid.some((row,r)=>row.some((_,c)=>canPlace(p,r,c))))}
+function gameOver(){locked=true;$('modalTitle').textContent='No more moves';$('modalText').innerHTML='Your score: <b>'+score+'</b><br>Best score: <span class="best">'+best+'</span><br><br>Every great run starts with one more try.';$('modalBtn').textContent='PLAY AGAIN';$('overlay').classList.add('show')}
+function toast(t){let el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),950)}
+$('newBtn').onclick=()=>{locked=false;newGrid()};$('modalBtn').onclick=()=>{locked=false;newGrid()};$('closeBtn').onclick=()=>{$('overlay').classList.remove('show')};
+$('howBtn').onclick=()=>{$('modalTitle').textContent='How to play';$('modalText').innerHTML='1. Choose one of the three pieces.<br>2. Tap an empty spot to place it.<br>3. Fill a complete row or column to clear it.<br>4. Clear multiple lines and build combos for bonus points.<br><br>There is no timer. Plan your moves!';$('modalBtn').textContent='GOT IT';$('modalBtn').onclick=()=>{$('overlay').classList.remove('show');$('modalBtn').textContent='PLAY AGAIN';$('modalBtn').onclick=()=>{locked=false;newGrid()}};$('overlay').classList.add('show')};
+$('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').textContent=sound?'♫':'♪';toast(sound?'Sound on':'Sound off')};
+newGrid();
+})();
+</script>
+</body>
+</html>
