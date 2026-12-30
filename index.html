@@ -122,9 +122,9 @@ else{selected=d.index;renderTray();$('hint').textContent='Hold a piece and drag 
 function renderTray(){
 let tray=$('tray');tray.innerHTML='';
 items.forEach((p,i)=>{
+if(p.used)return;
 let slot=document.createElement('button');
-slot.className='piece-slot'+(p.used?' used':'')+(selected===i?' selected':'');
-slot.disabled=p.used;
+slot.className='piece-slot'+(selected===i?' selected':'');
 slot.setAttribute('aria-label','Drag piece '+(i+1));
 slot.appendChild(makePieceElement(p));
 slot.addEventListener('pointerdown',e=>{
