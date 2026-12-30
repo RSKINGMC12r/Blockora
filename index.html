@@ -46,9 +46,42 @@ header{display:flex;align-items:center;justify-content:space-between}.brand{disp
 .cell.drop-invalid{background:#ff7caa!important;opacity:.85}.mini{width:clamp(15px,4.2vw,20px);height:clamp(15px,4.2vw,20px);border-radius:4px;box-shadow:inset 0 1px 1px #ffffff66,0 2px 4px #0004}.piece-slot .piece{transform:scale(1);}.actions{display:flex;gap:10px}.action{flex:1;border:0;border-radius:14px;padding:13px 14px;font-weight:850;font-size:13px;color:#071521;background:linear-gradient(110deg,var(--cyan),#80b7ff);box-shadow:0 6px 18px #56cfc533}.action.secondary{background:#ffffff0b;color:var(--ink);border:1px solid #ffffff18;box-shadow:none}.action:active,.iconbtn:active{transform:scale(.97)}.footer{text-align:center;color:#71819e;font-size:10px;letter-spacing:1px;margin-top:auto}
 .overlay{position:fixed;inset:0;background:#050914d9;backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:24px;z-index:5}.overlay.show{display:flex}.modal{width:min(100%,360px);background:linear-gradient(145deg,#1b2a45,#10182a);border:1px solid #ffffff20;border-radius:24px;padding:25px;text-align:center;box-shadow:0 20px 70px #0009}.modal h2{font-size:27px;margin:0 0 8px}.modal p{color:var(--muted);line-height:1.5;font-size:13px}.modal .action{width:100%;margin-top:10px}.best{color:var(--gold);font-weight:800}.toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,20px);opacity:0;background:#e9fff9;color:#10232b;padding:10px 17px;border-radius:99px;font-size:12px;font-weight:900;transition:.2s;z-index:8;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(min-height:800px){.app{padding-top:25px;gap:17px}.piece-slot{height:116px}.game-wrap{padding:14px}.board{gap:5px}}
+
+/* Smooth opening intro */
+.intro{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:28px;background:radial-gradient(ellipse at 50% 38%,#263d68 0%,#111a30 43%,#090d19 82%);transition:opacity .65s cubic-bezier(.22,.7,.18,1),visibility .65s;overflow:hidden}
+.intro::before,.intro::after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;filter:blur(65px);opacity:.18;pointer-events:none}
+.intro::before{background:#64e4d2;top:12%;left:-100px;animation:glowDrift 7s ease-in-out infinite alternate}
+.intro::after{background:#6e9bff;right:-100px;bottom:10%;animation:glowDrift 8s ease-in-out infinite alternate-reverse}
+@keyframes glowDrift{to{transform:translate(35px,-24px) scale(1.2);opacity:.28}}
+.intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+.intro-content{position:relative;z-index:1;width:min(100%,360px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;animation:introRise .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes introRise{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.intro-mark{width:104px;height:104px;border-radius:30px;display:grid;place-items:center;background:linear-gradient(145deg,#72f0d8,#4c7cff);box-shadow:0 18px 55px #4d9bff44,0 0 0 1px #ffffff35 inset;animation:markFloat 3.2s ease-in-out infinite}
+@keyframes markFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+.intro-mark svg{width:62px;height:62px}
+.intro-title{font-size:clamp(36px,10vw,48px);font-weight:950;letter-spacing:3px;line-height:1;margin:4px 0 0}
+.intro-tag{font-size:11px;letter-spacing:3px;font-weight:800;color:#91a0bb}
+.intro-copy{color:#b5c2d8;font-size:14px;line-height:1.6;max-width:270px;margin:0}
+.intro-play{width:100%;max-width:260px;margin-top:10px;padding:16px 22px;border:0;border-radius:16px;color:#071521;font-size:14px;font-weight:950;letter-spacing:1px;background:linear-gradient(110deg,#64e4d2,#80b7ff);box-shadow:0 9px 28px #56cfc544;cursor:pointer;transition:transform .2s,filter .2s}
+.intro-play:active{transform:scale(.97);filter:brightness(.95)}
+.intro-foot{color:#71819e;font-size:10px;letter-spacing:2px;font-weight:700;margin-top:12px}
+.app{opacity:0;transform:translateY(9px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
+body.game-ready .app{opacity:1;transform:translateY(0)}
+@media(prefers-reduced-motion:reduce){.intro-content,.intro-mark,.intro::before,.intro::after{animation:none!important}.intro,.app{transition:none!important}}
+
 </style>
 </head>
 <body>
+<div class="intro" id="intro" aria-label="Blockora welcome screen">
+  <div class="intro-content">
+    <div class="intro-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z" fill="#092039"/></svg></div>
+    <h1 class="intro-title">BLOCKORA</h1>
+    <div class="intro-tag">THE DAILY BLOCK CHALLENGE</div>
+    <p class="intro-copy">Think ahead. Place smart. Clear lines. Beat your best.</p>
+    <button class="intro-play" id="startBtn">LET'S PLAY <span aria-hidden="true">→</span></button>
+    <div class="intro-foot">A LITTLE SPACE. A LOT OF STRATEGY.</div>
+  </div>
+</div>
 <main class="app">
 <header><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z" fill="#092039"/></svg></div><div><h1>BLOCKORA</h1><small>THE DAILY BLOCK CHALLENGE</small></div></div><button class="iconbtn" id="soundBtn" aria-label="Toggle sound">♫</button></header>
 <section class="stats"><div class="stat"><span>SCORE</span><strong id="score">0</strong></div><div class="stat"><span>BEST</span><strong id="best">0</strong></div><div class="stat"><span>LEVEL</span><strong id="level">1</strong></div><div class="stat"><span>COMBO</span><strong id="combo">×0</strong></div></section>
@@ -169,6 +202,8 @@ p.used=true;selected=-1;if(score>best){best=score;localStorage.setItem('blockora
 function hasMove(){return items.some(p=>!p.used&&grid.some((row,r)=>row.some((_,c)=>canPlace(p,r,c))))}
 function gameOver(){locked=true;$('modalTitle').textContent='No more moves';$('modalText').innerHTML='Your score: <b>'+score+'</b><br>Best score: <span class="best">'+best+'</span><br>Level reached: <b>'+level+'</b><br><br>Every great run starts with one more try.';$('modalBtn').textContent='PLAY AGAIN';$('overlay').classList.add('show')}
 function toast(t){let el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),950)}
+function startIntro(){const intro=$('intro');if(!intro||intro.classList.contains('hide'))return;intro.classList.add('hide');document.body.classList.add('game-ready');setTimeout(()=>intro.remove(),700)}
+$('startBtn').onclick=startIntro;
 $('newBtn').onclick=()=>{locked=false;newGrid()};$('modalBtn').onclick=()=>{locked=false;newGrid()};$('closeBtn').onclick=()=>{$('overlay').classList.remove('show')};
 $('howBtn').onclick=()=>{$('modalTitle').textContent='How to play';$('modalText').innerHTML='1. Drag a piece onto the board. Every block must fit inside an empty cell.<br>2. Each placed block earns <b>10 points</b>.<br>3. Each cleared row or column earns <b>100 points</b>.<br>4. Each extra line cleared together adds <b>75 bonus points</b>.<br>5. Consecutive clears add <b>50 combo points</b> per combo level.<br>6. Every 500 points advances your level and awards <b>150 bonus points</b>.<br><br>Plan ahead and build your streak!';$('modalBtn').textContent='GOT IT';$('modalBtn').onclick=()=>{$('overlay').classList.remove('show');$('modalBtn').textContent='PLAY AGAIN';$('modalBtn').onclick=()=>{locked=false;newGrid()}};$('overlay').classList.add('show')};
 $('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').textContent=sound?'♫':'♪';toast(sound?'Sound on':'Sound off')};
