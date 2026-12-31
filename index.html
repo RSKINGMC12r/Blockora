@@ -83,6 +83,27 @@ body.game-ready .app{opacity:1;pointer-events:auto;transform:translateY(0)}
     <div class="intro-foot">A LITTLE SPACE. A LOT OF STRATEGY.</div>
   </div>
 </div>
+<script>
+/* Independent intro controller: never wait for the game engine. */
+(function(){
+  const intro = document.getElementById('intro');
+  const start = document.getElementById('startBtn');
+  let dismissed = false;
+  function dismissIntro(){
+    if(dismissed) return;
+    dismissed = true;
+    document.body.classList.remove('intro-active');
+    document.body.classList.add('game-ready');
+    if(intro){
+      intro.classList.add('hide');
+      window.setTimeout(function(){ if(intro.isConnected) intro.remove(); },700);
+    }
+  }
+  if(start) start.addEventListener('click',dismissIntro);
+  window.startBlockoraIntro = dismissIntro;
+  window.setTimeout(dismissIntro,15000);
+})();
+</script>
 <main class="app">
 <header><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z" fill="#092039"/></svg></div><div><h1>BLOCKORA</h1><small>THE DAILY BLOCK CHALLENGE</small></div></div><button class="iconbtn" id="soundBtn" aria-label="Toggle sound">♫</button></header>
 <section class="stats"><div class="stat"><span>SCORE</span><strong id="score">0</strong></div><div class="stat"><span>BEST</span><strong id="best">0</strong></div><div class="stat"><span>LEVEL</span><strong id="level">1</strong></div><div class="stat"><span>COMBO</span><strong id="combo">×0</strong></div></section>
