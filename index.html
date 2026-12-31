@@ -1,281 +1,195 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#0b1020">
-<meta name="description" content="Blockora — a satisfying block puzzle. Place pieces, clear lines, and chase your best score.">
-<title>Blockora — Block Puzzle</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BLOCKORA</title>
 <style>
-:root{color-scheme:dark;--bg:#090d19;--panel:#121a2c;--panel2:#18233a;--ink:#f4f7ff;--muted:#91a0bb;--cyan:#64e4d2;--blue:#6e9bff;--pink:#ff7caa;--gold:#ffd477}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;background:radial-gradient(ellipse at 50% -15%,#263b67 0%,#111a30 35%,var(--bg) 75%);color:var(--ink)}
-body{min-height:100svh;display:flex;justify-content:center;overflow-x:hidden}.app{width:min(100%,520px);min-height:100svh;padding:18px 16px 24px;display:flex;flex-direction:column;gap:14px}
-header{display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:10px}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#72f0d8,#4c7cff);display:grid;place-items:center;box-shadow:0 7px 25px #4d9bff55}.logo svg{width:25px;height:25px}.brand h1{font-size:22px;letter-spacing:.5px;margin:0;font-weight:900}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;font-weight:700}.iconbtn{border:1px solid #ffffff18;background:#ffffff0b;color:var(--ink);width:40px;height:40px;border-radius:13px;font-size:18px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.stat{background:linear-gradient(145deg,#192640,#111a2d);border:1px solid #ffffff12;border-radius:15px;padding:10px 12px;text-align:center}.stat span{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1.5px}.stat strong{display:block;font-size:clamp(17px,5vw,23px);margin-top:2px;font-variant-numeric:tabular-nums}
-.game-wrap{background:linear-gradient(145deg,#17233a,#10182a);border:1px solid #ffffff16;border-radius:22px;padding:12px;box-shadow:0 16px 50px #0005}.board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;touch-action:manipulation}.cell{border-radius:5px;background:linear-gradient(145deg,#24334d,#1b2941);border:1px solid #ffffff08;position:relative;transition:transform .12s,background .12s}.cell.filled{border:0;background:linear-gradient(145deg,color-mix(in srgb,var(--block-color),white 24%),var(--block-color) 58%,color-mix(in srgb,var(--block-color),black 20%));box-shadow:inset 0 1px 1px #ffffff66,0 2px 5px #0005,0 0 8px color-mix(in srgb,var(--block-color),transparent 72%)}.cell.preview{background:#7ce8d6!important;opacity:.75;transform:scale(.94)}.cell.bad{background:#ff6e91!important;opacity:.75}.cell.pop{animation:pop .24s ease-out}
-.cell.just-placed{animation:placePop .2s cubic-bezier(.2,.8,.2,1) both}
-@keyframes placePop{0%{transform:scale(.45) rotate(-8deg);filter:brightness(1.8)}70%{transform:scale(1.12)}100%{transform:scale(1);filter:brightness(1)}}
-@keyframes pop{50%{transform:scale(1.13);filter:brightness(1.5)}}
-.board{animation:boardEnter .45s ease-out both}
-@keyframes boardEnter{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-.board.shake{animation:shake .28s ease}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
-.piece-slot{animation:slotIn .35s ease both}
-.piece-slot:nth-child(2){animation-delay:.06s}
-.piece-slot:nth-child(3){animation-delay:.12s}
-@keyframes slotIn{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
-.piece-slot.selected{animation:selectedPulse 1.2s ease-in-out infinite alternate}
-.cell{will-change:transform}.drag-ghost{will-change:left,top}.piece-slot,.action,.iconbtn{transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}.mini{background-image:linear-gradient(145deg,#ffffff35,transparent 48%,#00000020)}
-@keyframes clearFlash{0%{transform:scale(1);filter:brightness(1)}45%{transform:scale(.78);filter:brightness(2)}100%{transform:scale(.1);opacity:0}}
-.cell.clearing{animation:clearFlash .18s ease-in forwards}
-.level-up{color:var(--gold)!important;text-shadow:0 0 14px #ffd47788}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
-@keyframes selectedPulse{from{box-shadow:0 0 0 2px #64e4d222}to{box-shadow:0 0 14px #64e4d277}}
-.stat strong{transition:transform .18s}
-.stat strong.bump{animation:numberBump .28s ease}
-@keyframes numberBump{50%{transform:scale(1.22);color:var(--cyan)}}
-.toast.show{animation:toastPop .25s cubic-bezier(.2,.8,.2,1)}
-@keyframes toastPop{from{transform:translate(-50%,20px) scale(.8)}to{transform:translate(-50%,0) scale(1)}}
-.modal{animation:modalIn .3s cubic-bezier(.2,.8,.2,1)}
-@keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
-.hint{height:18px;text-align:center;color:var(--muted);font-size:12px;font-weight:600}.tray{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.piece-slot{height:102px;background:#111a2c;border:1px solid #ffffff13;border-radius:16px;display:grid;place-items:center;position:relative;transition:.15s}.piece-slot.selected{border-color:var(--cyan);background:#173044;box-shadow:0 0 0 2px #64e4d222}.piece-slot.used{opacity:.2}.piece{display:grid;gap:3px;touch-action:none;cursor:grab}
-.piece-slot{touch-action:none;user-select:none;-webkit-user-select:none}
-.drag-ghost{position:fixed;left:0;top:0;z-index:20;pointer-events:none;display:grid;gap:var(--drag-gap,4px);opacity:1;filter:drop-shadow(0 8px 14px #0009);transform:none}
-.drag-ghost .mini{width:var(--drag-cell,26px);height:var(--drag-cell,26px);border-radius:5px}
-.cell.drop-preview{background:#64e4d2!important;outline:2px solid #c8fff7;transform:scale(.91);box-shadow:0 0 12px #64e4d288}
-.cell.drop-invalid{background:#ff7caa!important;opacity:.85}.mini{width:clamp(15px,4.2vw,20px);height:clamp(15px,4.2vw,20px);border-radius:4px;box-shadow:inset 0 1px 1px #ffffff66,0 2px 4px #0004}.piece-slot .piece{transform:scale(1);}.actions{display:flex;gap:10px}.action{flex:1;border:0;border-radius:14px;padding:13px 14px;font-weight:850;font-size:13px;color:#071521;background:linear-gradient(110deg,var(--cyan),#80b7ff);box-shadow:0 6px 18px #56cfc533}.action.secondary{background:#ffffff0b;color:var(--ink);border:1px solid #ffffff18;box-shadow:none}.action:active,.iconbtn:active{transform:scale(.97)}.footer{text-align:center;color:#71819e;font-size:10px;letter-spacing:1px;margin-top:auto}
-.overlay{position:fixed;inset:0;background:#050914d9;backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:24px;z-index:5}.overlay.show{display:flex}.modal{width:min(100%,360px);background:linear-gradient(145deg,#1b2a45,#10182a);border:1px solid #ffffff20;border-radius:24px;padding:25px;text-align:center;box-shadow:0 20px 70px #0009}.modal h2{font-size:27px;margin:0 0 8px}.modal p{color:var(--muted);line-height:1.5;font-size:13px}.modal .action{width:100%;margin-top:10px}.best{color:var(--gold);font-weight:800}.toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,20px);opacity:0;background:#e9fff9;color:#10232b;padding:10px 17px;border-radius:99px;font-size:12px;font-weight:900;transition:.2s;z-index:8;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(min-height:800px){.app{padding-top:25px;gap:17px}.piece-slot{height:116px}.game-wrap{padding:14px}.board{gap:5px}}
-
-/* Smooth opening intro */
-.intro{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:28px;background:radial-gradient(ellipse at 50% 38%,#263d68 0%,#111a30 43%,#090d19 82%);transition:opacity .65s cubic-bezier(.22,.7,.18,1),visibility .65s;overflow:hidden}
-.intro::before,.intro::after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;filter:blur(65px);opacity:.18;pointer-events:none}
-.intro::before{background:#64e4d2;top:12%;left:-100px;animation:glowDrift 7s ease-in-out infinite alternate}
-.intro::after{background:#6e9bff;right:-100px;bottom:10%;animation:glowDrift 8s ease-in-out infinite alternate-reverse}
-@keyframes glowDrift{to{transform:translate(35px,-24px) scale(1.2);opacity:.28}}
+:root{
+  --bg:#0b1018;--panel:#141d29;--panel2:#1b2735;
+  --text:#f3f7ff;--muted:#8292a8;--accent:#55e6b1;
+  --blue:#56a9ff;--cell:#202d3b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;
+  background:radial-gradient(ellipse at 50% 0%,#1b2c3b 0%,var(--bg) 55%);
+  color:var(--text);font-family:Arial,Helvetica,sans-serif;
+  overflow-x:hidden;user-select:none;-webkit-user-select:none;
+  touch-action:pan-y;
+}
+button{font:inherit;cursor:pointer}
+.app{width:min(100%,520px);margin:auto;padding:18px 14px 30px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{font-weight:1000;letter-spacing:3px;font-size:23px}
+.brand span{color:var(--accent)}
+.small-tag{font-size:10px;letter-spacing:2px;color:var(--muted);border:1px solid #344353;padding:7px 10px;border-radius:20px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:15px}
+.stat{background:linear-gradient(145deg,#1b2938,#121b27);border:1px solid #29394a;border-radius:13px;padding:11px 5px;text-align:center}
+.stat-label{font-size:9px;color:var(--muted);letter-spacing:1.4px;margin-bottom:6px}
+.stat-value{font-size:19px;font-weight:900}
+#score{color:var(--accent)}
+.board-wrap{position:relative;padding:9px;background:linear-gradient(145deg,#26384a,#111b27);border:1px solid #35495c;border-radius:17px;box-shadow:0 14px 35px #0006,inset 0 1px #ffffff12}
+.board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr));gap:3px}
+.cell{min-width:0;min-height:0;background:var(--cell);border-radius:4px;border:1px solid #ffffff05}
+.cell.filled{background:var(--piece-color,#56a9ff);border:1px solid #ffffff38;box-shadow:inset 0 2px 3px #ffffff30,inset 0 -3px 5px #0002;animation:pop .18s ease-out}
+.cell.preview{background:#55e6b17a;border:1px solid #a8ffdc}
+.cell.invalid{background:#ff5b6577;border:1px solid #ff8a91}
+@keyframes pop{from{transform:scale(.7);opacity:.5}to{transform:scale(1);opacity:1}}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:19px 3px 10px}
+.section-title strong{font-size:12px;letter-spacing:2px}
+.section-title span{font-size:10px;color:var(--muted)}
+.tray{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-height:115px}
+.piece-slot{
+  background:linear-gradient(145deg,#192635,#111a25);
+  border:1px solid #2b3b4c;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  min-height:108px;padding:8px;touch-action:none;
+  transition:border .15s,background .15s,opacity .15s;
+}
+.piece-slot.selected{border-color:var(--accent);background:#1b3540}
+.piece-slot.used{opacity:.2;pointer-events:none}
+.piece{display:grid;gap:3px;pointer-events:none}
+.mini-cell{width:clamp(13px,4vw,19px);aspect-ratio:1;border-radius:4px;box-shadow:inset 0 2px 2px #ffffff40,inset 0 -2px 3px #0002}
+.mini-empty{visibility:hidden}
+.drag-ghost{
+  position:fixed;left:0;top:0;z-index:1000;
+  pointer-events:none;display:grid;gap:3px;
+  opacity:.97;filter:drop-shadow(0 8px 12px #0008);
+  transform:translate3d(-1000px,-1000px,0);
+  will-change:transform;contain:layout style paint;
+}
+.drag-ghost .mini-cell{width:clamp(21px,6vw,29px);border-radius:5px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+.action{border:1px solid #34485b;background:#172331;color:var(--text);border-radius:12px;padding:13px 8px;font-size:11px;font-weight:800;letter-spacing:1px}
+.action.primary{background:linear-gradient(135deg,#55e6b1,#2cbf99);color:#071b18;border:0}
+.hint{text-align:center;color:var(--muted);font-size:11px;margin-top:13px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,20px);background:#e8fff7;color:#10241e;padding:11px 18px;border-radius:30px;font-size:12px;font-weight:900;opacity:0;pointer-events:none;transition:.2s;z-index:1200;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;z-index:1500;display:none;align-items:center;justify-content:center;padding:22px;background:#05090edb;backdrop-filter:blur(8px)}
+.modal.show{display:flex}
+.modal-card{width:min(100%,340px);padding:27px 22px;text-align:center;background:linear-gradient(145deg,#1d2d3d,#101923);border:1px solid #3a5368;border-radius:22px;box-shadow:0 20px 60px #0009}
+.modal-card h2{margin:0 0 9px;font-size:25px;letter-spacing:2px}
+.modal-card p{color:#9aabbd;font-size:13px;line-height:1.6}
+.modal-card button{width:100%;margin-top:13px}
+.intro{
+  position:fixed;inset:0;z-index:2000;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+  background:radial-gradient(ellipse at center,#1a3440 0%,#0b121c 65%);
+  transition:opacity .65s,visibility .65s;
+}
 .intro.hide{opacity:0;visibility:hidden;pointer-events:none}
-.intro-content{position:relative;z-index:1;width:min(100%,360px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;animation:introRise .9s cubic-bezier(.2,.8,.2,1) both}
-@keyframes introRise{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-.intro-mark-wrap{width:150px;height:150px;display:grid;place-items:center;position:relative;isolation:isolate}.intro-mark{width:104px;height:104px;border-radius:30px;display:grid;place-items:center;background:linear-gradient(145deg,#72f0d8,#4c7cff);box-shadow:0 18px 55px #4d9bff66,0 0 0 1px #ffffff35 inset;animation:markFloat 2.4s ease-in-out infinite;position:relative;z-index:2}.orbit-tile{position:absolute;width:22px;height:22px;border-radius:6px;background:linear-gradient(145deg,#b0fff1,#64e4d2);box-shadow:0 0 22px #64e4d288;animation:tileOrbit 3.8s linear infinite}.tile-a{top:8px;left:18px}.tile-b{right:8px;top:46px;background:linear-gradient(145deg,#a9c4ff,#6e9bff);animation-delay:-1.2s}.tile-c{bottom:8px;left:36px;background:linear-gradient(145deg,#ffc5d8,#ff7caa);animation-delay:-2.4s}@keyframes tileOrbit{0%{transform:translate(0,0) rotate(0) scale(.8);opacity:.45}25%{transform:translate(13px,-9px) rotate(90deg) scale(1.15);opacity:1}50%{transform:translate(3px,10px) rotate(180deg) scale(.85);opacity:.7}75%{transform:translate(-10px,4px) rotate(270deg) scale(1.1);opacity:1}100%{transform:translate(0,0) rotate(360deg) scale(.8);opacity:.45}}
-@keyframes markFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
-.intro-mark svg{width:62px;height:62px}
-.intro-title{font-size:clamp(36px,10vw,48px);font-weight:950;letter-spacing:3px;line-height:1;margin:4px 0 0}
-.intro-tag{font-size:11px;letter-spacing:3px;font-weight:800;color:#91a0bb}
-.intro-copy{color:#b5c2d8;font-size:14px;line-height:1.6;max-width:270px;margin:0}
-.intro-play{width:100%;max-width:260px;margin-top:10px;padding:16px 22px;border:0;border-radius:16px;color:#071521;font-size:14px;font-weight:950;letter-spacing:1px;background:linear-gradient(110deg,#64e4d2,#80b7ff);box-shadow:0 9px 28px #56cfc544;cursor:pointer;transition:transform .2s,filter .2s}
-.intro-play:active{transform:scale(.97);filter:brightness(.95)}
-.intro-foot{color:#71819e;font-size:10px;letter-spacing:2px;font-weight:700;margin-top:12px}
-.app{opacity:1;transform:translateY(0);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
-body.intro-active .app{opacity:0;pointer-events:none;transform:translateY(9px)}
-body.game-ready .app{opacity:1;pointer-events:auto;transform:translateY(0)}
-@media(prefers-reduced-motion:reduce){.intro-content,.intro-mark,.intro::before,.intro::after{animation:none!important}.intro,.app{transition:none!important}}
-
+.intro-content{position:relative;z-index:2;text-align:center;padding:25px;animation:introRise .9s ease both}
+@keyframes introRise{from{opacity:0;transform:translateY(25px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.intro-logo{font-size:clamp(43px,12vw,68px);font-weight:1000;letter-spacing:5px;text-shadow:0 0 35px #55e6b166}
+.intro-logo span{color:var(--accent)}
+.intro-sub{color:#91a8b6;letter-spacing:4px;font-size:10px;margin-top:9px}
+.intro-line{width:70px;height:3px;background:var(--accent);margin:25px auto;border-radius:5px;box-shadow:0 0 18px var(--accent);animation:linePulse 1.5s infinite alternate}
+@keyframes linePulse{to{width:130px;opacity:.5}}
+.start-btn{padding:15px 35px;border:0;border-radius:30px;background:var(--accent);color:#092019;font-size:12px;font-weight:1000;letter-spacing:2px;box-shadow:0 7px 25px #55e6b144;transition:transform .2s,box-shadow .2s}
+.start-btn:active{transform:scale(.95)}
+.orbit{position:absolute;width:260px;height:260px;border:1px solid #55e6b11a;border-radius:50%;animation:spin 18s linear infinite}
+.orbit:before,.orbit:after{content:"";position:absolute;width:13px;height:13px;border-radius:4px;background:var(--accent);box-shadow:0 0 20px var(--accent)}
+.orbit:before{top:20px;left:40px}
+.orbit:after{bottom:25px;right:35px;background:var(--blue);box-shadow:0 0 20px var(--blue)}
+.orbit.two{width:350px;height:350px;animation-direction:reverse;animation-duration:26s;border-color:#56a9ff13}
+.orbit.two:before{background:#ffb85c;box-shadow:0 0 20px #ffb85c}
+.orbit.two:after{background:#b48cff;box-shadow:0 0 20px #b48cff}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:360px){.app{padding:13px 9px}.stats{gap:5px}.stat-value{font-size:16px}}
 </style>
 </head>
-<body class="intro-active">
-<div class="intro" id="intro" aria-label="Blockora welcome screen">
+<body>
+<div class="intro" id="intro">
+  <div class="orbit"></div><div class="orbit two"></div>
   <div class="intro-content">
-    <div class="intro-mark-wrap"><span class="orbit-tile tile-a"></span><span class="orbit-tile tile-b"></span><span class="orbit-tile tile-c"></span><div class="intro-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z" fill="#092039"/></svg></div></div>
-    <h1 class="intro-title">BLOCKORA</h1>
-    <div class="intro-tag">THE DAILY BLOCK CHALLENGE</div>
-    <p class="intro-copy">Think ahead. Place smart. Clear lines. Beat your best.</p>
-    <button type="button" class="intro-play" id="startBtn" onclick="window.startBlockoraIntro && window.startBlockoraIntro()">LET'S PLAY <span aria-hidden="true">→</span></button>
-    <div class="intro-foot">A LITTLE SPACE. A LOT OF STRATEGY.</div>
+    <div class="intro-logo">BLOCK<span>ORA</span></div>
+    <div class="intro-sub">THINK • PLACE • CLEAR</div>
+    <div class="intro-line"></div>
+    <button class="start-btn" id="startBtn">PLAY NOW</button>
+  </div>
+</div>
+<main class="app">
+<header><div class="brand">BLOCK<span>ORA</span></div><div class="small-tag">PUZZLE MODE</div></header>
+<section class="stats">
+  <div class="stat"><div class="stat-label">SCORE</div><div class="stat-value" id="score">0</div></div>
+  <div class="stat"><div class="stat-label">BEST</div><div class="stat-value" id="best">0</div></div>
+  <div class="stat"><div class="stat-label">LEVEL</div><div class="stat-value" id="level">1</div></div>
+  <div class="stat"><div class="stat-label">COMBO</div><div class="stat-value" id="combo">0</div></div>
+</section>
+<div class="board-wrap"><div class="board" id="board"></div></div>
+<div class="section-title"><strong>YOUR BLOCKS</strong><span>DRAG TO PLACE</span></div>
+<div class="tray" id="tray"></div>
+<div class="controls">
+  <button class="action" id="howBtn">HOW TO PLAY</button>
+  <button class="action primary" id="newBtn">NEW GAME ↻</button>
+</div>
+<div class="hint">Complete rows or columns to clear them.<br>Place all three blocks to get new ones.</div>
+</main>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <h2 id="modalTitle">GAME OVER</h2>
+    <p id="modalText">No more moves available.</p>
+    <button class="action primary" id="modalBtn">PLAY AGAIN</button>
   </div>
 </div>
 <script>
-/* Independent intro controller: never wait for the game engine. */
-(function(){
-  const intro = document.getElementById('intro');
-  const start = document.getElementById('startBtn');
-  let dismissed = false;
-  function dismissIntro(){
-    if(dismissed) return;
-    dismissed = true;
-    document.body.classList.remove('intro-active');
-    document.body.classList.add('game-ready');
-    if(intro){
-      intro.classList.add('hide');
-      window.setTimeout(function(){ if(intro.isConnected) intro.remove(); },700);
-    }
-  }
-  if(start) start.addEventListener('click',dismissIntro);
-  window.startBlockoraIntro = dismissIntro;
-  window.setTimeout(dismissIntro,15000);
-})();
-</script>
-<main class="app">
-<header><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z" fill="#092039"/></svg></div><div><h1>BLOCKORA</h1><small>THE DAILY BLOCK CHALLENGE</small></div></div><button class="iconbtn" id="soundBtn" aria-label="Toggle sound">♫</button></header>
-<section class="stats"><div class="stat"><span>SCORE</span><strong id="score">0</strong></div><div class="stat"><span>BEST</span><strong id="best">0</strong></div><div class="stat"><span>LEVEL</span><strong id="level">1</strong></div><div class="stat"><span>COMBO</span><strong id="combo">×0</strong></div></section>
-<section class="game-wrap"><div class="board" id="board" aria-label="10 by 10 game board"></div></section>
-<div class="hint" id="hint">Choose a piece, then tap the board to place it.</div>
-<section class="tray" id="tray" aria-label="Available pieces"></section>
-<div class="actions"><button class="action secondary" id="howBtn">HOW TO PLAY</button><button class="action" id="newBtn">NEW GAME ↻</button></div>
-<div class="footer">THINK AHEAD. CLEAR LINES. BEAT YOUR BEST.</div>
-</main>
-<div class="overlay" id="overlay"><div class="modal"><h2 id="modalTitle">Game over</h2><p id="modalText"></p><button class="action" id="modalBtn">PLAY AGAIN</button><button class="action secondary" id="closeBtn">CLOSE</button></div></div>
-<div class="toast" id="toast"></div>
-<script>
-(()=>{
-const N=10,colors=['#58d8ca','#7199ff','#ff83ae','#ffc66e','#ad8cff','#72d6ff'];
-const shapes=[
-[[0,0]],[[0,0],[0,1]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],
-[[0,0],[0,1],[1,0],[1,1]],
-[[0,0],[0,1],[0,2],[1,0]],[[0,0],[1,0],[1,1],[1,2]],
-[[0,0],[0,1],[1,1],[1,2]],[[0,1],[1,0],[1,1],[1,2]],
-[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],
-[[0,0],[1,0],[2,0],[2,1],[2,2]],[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]],
-[[0,0],[0,1],[0,2],[1,1],[2,1]],[[0,1],[1,0],[1,1],[1,2],[2,1]],
-[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[0,3]],
-[[0,0],[0,1],[0,2],[0,3],[0,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]]
+const SIZE=10;
+const COLORS=["#56a9ff","#55e6b1","#ffb85c","#b48cff","#ff7185","#56d6df"];
+const SHAPES=[
+ [[1]],[[1,1]],[[1],[1]],[[1,1,1]],[[1],[1],[1]],
+ [[1,1],[1,1]],[[1,1,1,1]],[[1],[1],[1],[1]],
+ [[1,1,1],[0,1,0]],[[1,0],[1,1],[1,0]],
+ [[1,1,0],[0,1,1]],[[0,1,1],[1,1,0]],
+ [[1,1,1],[1,0,0]],[[1,1,1],[0,0,1]],
+ [[1,1],[1,0]],[[1,1],[0,1]],[[1,0],[1,1]],
+ [[0,1],[1,1]],[[1,1,1],[1,1,1]],
+ [[1,1,1],[1,0,0],[1,1,1]]
 ];
-let grid,items=[],selected=-1,score=0,combo=0,level=1,justPlaced=new Set(),best=0,sound=true,locked=false;
-try{best=Number(localStorage.getItem('blockora-best')||0)||0}catch(e){best=0}
-const $=id=>document.getElementById(id),board=$('board');
-$('best').textContent=best;
-function newGrid(){grid=Array.from({length:N},()=>Array(N).fill(null));score=0;combo=0;level=1;justPlaced.clear();selected=-1;items=[];fillPieces();render();stats();$('overlay').classList.remove('show');$('hint').textContent='Drag a piece onto the board. Every block must fit.'}
-function randomPiece(){let s=shapes[Math.floor(Math.random()*shapes.length)];return {shape:s.map(p=>[...p]),color:colors[Math.floor(Math.random()*colors.length)],used:false}}
-function fillPieces(){items=[randomPiece(),randomPiece(),randomPiece()]}
-function stats(){const values={score,best,level,combo:'×'+combo};Object.keys(values).forEach(id=>{let el=$(id);el.textContent=values[id];el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')})}
-function render(){if(board.children.length!==N*N){board.innerHTML='';const fragment=document.createDocumentFragment();for(let r=0;r<N;r++)for(let c=0;c<N;c++){let el=document.createElement('div');el.className='cell';el.dataset.r=r;el.dataset.c=c;el.addEventListener('click',()=>place(r,c));fragment.appendChild(el)}board.appendChild(fragment)}for(let r=0;r<N;r++)for(let c=0;c<N;c++){let el=board.children[r*N+c],color=grid[r][c],key=r+','+c;el.className='cell';if(color){el.classList.add('filled');el.style.setProperty('--block-color',color);if(justPlaced.has(key))el.classList.add('just-placed')}else el.style.removeProperty('--block-color')}justPlaced.clear();renderTray()}
-let drag=null,ghost=null,previewCells=[];
-function clearPreview(){previewCells.forEach(el=>el.classList.remove('drop-preview','drop-invalid'));previewCells=[]}
-function makePieceElement(p,ghostMode=false){
-let h=Math.max(...p.shape.map(x=>x[0]))+1,w=Math.max(...p.shape.map(x=>x[1]))+1;
-let el=document.createElement('div');el.className=ghostMode?'drag-ghost':'piece';
-el.style.gridTemplateColumns='repeat('+w+',var(--s,18px))';
-for(let r=0;r<h;r++)for(let c=0;c<w;c++){
-let b=document.createElement('div');b.className='mini';
-let yes=p.shape.some(x=>x[0]===r&&x[1]===c);
-b.style.visibility=yes?'visible':'hidden';
-if(yes)b.style.background=p.color;
-el.appendChild(b);
+const $=id=>document.getElementById(id);
+let grid=[],pieces=[],score=0;
+let best=Number(localStorage.getItem("blockoraBest")||0);
+let level=1,combo=0,drag=null,toastTimer=null;
+let boardCells=[],previewed=[],lastTargetKey="",latestPointer=null,framePending=false;
+function makeGrid(){grid=Array.from({length:SIZE},()=>Array(SIZE).fill(null))}
+function randomPiece(){const shape=SHAPES[Math.floor(Math.random()*SHAPES.length)];return {shape:shape.map(row=>row.slice()),color:COLORS[Math.floor(Math.random()*COLORS.length)],used:false}}
+function makePieces(){pieces=[randomPiece(),randomPiece(),randomPiece()]}
+function updateStats(){$("score").textContent=score;$("best").textContent=best;$("level").textContent=level;$("combo").textContent=combo}
+function renderBoard(){const board=$("board");board.innerHTML="";boardCells=[];for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){const cell=document.createElement("div");cell.className="cell";if(grid[r][c]){cell.classList.add("filled");cell.style.setProperty("--piece-color",grid[r][c])}cell.dataset.r=r;cell.dataset.c=c;board.appendChild(cell);boardCells.push(cell)}}
+function renderTray(){const tray=$("tray");tray.innerHTML="";pieces.forEach((piece,index)=>{const slot=document.createElement("div");slot.className="piece-slot";if(piece.used)slot.classList.add("used");const w=Math.max(...piece.shape.map(row=>row.length));const visual=document.createElement("div");visual.className="piece";visual.style.gridTemplateColumns=\`repeat(\${w},1fr)\`;piece.shape.forEach(row=>{for(let c=0;c<w;c++){const mini=document.createElement("div");mini.className="mini-cell";if(row[c])mini.style.background=piece.color;else mini.classList.add("mini-empty");visual.appendChild(mini)}});slot.appendChild(visual);slot.addEventListener("pointerdown",e=>startDrag(e,index));tray.appendChild(slot)})}
+function render(){renderBoard();renderTray();updateStats()}
+function cellsOf(shape){const cells=[];shape.forEach((row,r)=>row.forEach((v,c)=>{if(v)cells.push([r,c])}));return cells}
+function canPlace(shape,row,col){for(const [r,c] of cellsOf(shape)){const rr=row+r,cc=col+c;if(rr<0||rr>=SIZE||cc<0||cc>=SIZE||grid[rr][cc])return false}return true}
+function placePiece(shape,row,col,color){if(!canPlace(shape,row,col))return false;const cells=cellsOf(shape);cells.forEach(([r,c])=>grid[row+r][col+c]=color);score+=cells.length;const cleared=clearLines();if(cleared>0){combo++;score+=cleared*cleared*10+combo*5;showToast(cleared===1?"NICE!":cleared+" LINES CLEARED!")}else combo=0;level=Math.floor(score/100)+1;if(score>best){best=score;localStorage.setItem("blockoraBest",best)}return true}
+function clearLines(){const rows=[],cols=[];for(let r=0;r<SIZE;r++)if(grid[r].every(Boolean))rows.push(r);for(let c=0;c<SIZE;c++)if(grid.every(row=>row[c]))cols.push(c);rows.forEach(r=>{for(let c=0;c<SIZE;c++)grid[r][c]=null});cols.forEach(c=>{for(let r=0;r<SIZE;r++)grid[r][c]=null});return rows.length+cols.length}
+function hasMove(){for(const piece of pieces){if(piece.used)continue;for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++)if(canPlace(piece.shape,r,c))return true}return false}
+function checkGameOver(){if(pieces.every(p=>p.used)){makePieces();render()}if(!hasMove()){$("modalTitle").textContent="NO MORE MOVES";$("modalText").textContent="Your final score is "+score+". Ready for another round?";$("modalBtn").textContent="PLAY AGAIN";$("modalBtn").onclick=newGame;$("modal").classList.add("show")}}
+function showToast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1200)}
+function startDrag(event,index){
+  if(pieces[index].used||drag)return;event.preventDefault();
+  const piece=pieces[index],shape=piece.shape,visual=event.currentTarget.querySelector(".piece"),rect=visual.getBoundingClientRect(),first=visual.querySelector(".mini-cell").getBoundingClientRect(),gap=parseFloat(getComputedStyle(visual).gap)||3,w=Math.max(...shape.map(row=>row.length)),h=shape.length,pitchX=first.width+gap,pitchY=first.height+gap;
+  let grabbedC=Math.max(0,Math.min(w-1,Math.floor((event.clientX-rect.left)/pitchX))),grabbedR=Math.max(0,Math.min(h-1,Math.floor((event.clientY-rect.top)/pitchY)));
+  if(!shape[grabbedR][grabbedC]){let nearest=null,dist=Infinity;for(const [r,c] of cellsOf(shape)){const d=(event.clientX-(rect.left+c*pitchX+first.width/2))**2+(event.clientY-(rect.top+r*pitchY+first.height/2))**2;if(d<dist){dist=d;nearest=[r,c]}}[grabbedR,grabbedC]=nearest}
+  const ghost=document.createElement("div");ghost.className="drag-ghost";ghost.style.gridTemplateColumns=\`repeat(\${w},1fr)\`;shape.forEach(row=>{for(let c=0;c<w;c++){const mini=document.createElement("div");mini.className="mini-cell";if(row[c])mini.style.background=piece.color;else mini.classList.add("mini-empty");ghost.appendChild(mini)}});document.body.appendChild(ghost);
+  const ghostCell=ghost.querySelector(".mini-cell").getBoundingClientRect(),ghostGap=parseFloat(getComputedStyle(ghost).gap)||3,boardRect=$("board").getBoundingClientRect(),boardGap=3,boardCellW=(boardRect.width-(SIZE-1)*boardGap)/SIZE,boardCellH=(boardRect.height-(SIZE-1)*boardGap)/SIZE;
+  drag={index,ghost,shape,color:piece.color,grabbedR,grabbedC,ghostW:ghostCell.width,ghostH:ghostCell.height,ghostPitchX:ghostCell.width+ghostGap,ghostPitchY:ghostCell.height+ghostGap,boardRect,boardPitchX:boardCellW+boardGap,boardPitchY:boardCellH+boardGap,lift:65,target:null};
+  lastTargetKey="";previewed=[];latestPointer={x:event.clientX,y:event.clientY};updateDrag(latestPointer.x,latestPointer.y);
+  document.addEventListener("pointermove",onPointerMove,{passive:false});document.addEventListener("pointerup",endDrag,{once:true});document.addEventListener("pointercancel",cancelDrag,{once:true});
 }
-return el;
-}
-function updateDrag(e){
-if(!drag)return;
-e.preventDefault();
-if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>6)drag.moved=true;
-if(ghost){
-ghost.style.left=(e.clientX-drag.offsetX)+'px';
-ghost.style.top=(e.clientY-drag.offsetY)+'px';
-}
-clearPreview();
-if(!drag.moved)return;
-
-/* Find the actual board cell nearest the finger.
-   This avoids gaps and small-screen rounding errors hiding the preview. */
-const p=items[drag.index];
-let nearest=-1,nearestDistance=Infinity;
-for(let i=0;i<board.children.length;i++){
-const cell=board.children[i],rect=cell.getBoundingClientRect();
-const dx=e.clientX-(rect.left+rect.width/2);
-const dy=e.clientY-(rect.top+rect.height/2);
-const distance=dx*dx+dy*dy;
-if(distance<nearestDistance){nearestDistance=distance;nearest=i;}
-}
-if(nearest<0){drag.target=null;return;}
-const cell=board.children[nearest],cellRect=cell.getBoundingClientRect();
-const styles=getComputedStyle(board);
-const pitch=cellRect.width+(parseFloat(styles.columnGap)||4);
-if(nearestDistance>(pitch*1.35)*(pitch*1.35)){drag.target=null;return;}
-
-const boardR=Math.floor(nearest/N),boardC=nearest%N;
-const r=boardR-drag.grabRow,c=boardC-drag.grabCol;
-const valid=canPlace(p,r,c);
-drag.target=valid?{r,c}:null;
-p.shape.forEach(([y,x])=>{
-const rr=r+y,cc=c+x;
-if(rr>=0&&rr<N&&cc>=0&&cc<N){
-const el=board.children[rr*N+cc];
-if(el){
-el.classList.add(valid?'drop-preview':'drop-invalid');
-previewCells.push(el);
-}
-}
-});
-}
-function endDrag(e){
-if(!drag)return;
-let d=drag;drag=null;
-clearPreview();
-if(ghost){ghost.remove();ghost=null;}
-if(d.moved&&d.target){selected=d.index;place(d.target.r,d.target.c);}
-else{selected=d.index;renderTray();$('hint').textContent='Hold a piece and drag it onto the board.';}
-}
-function renderTray(){
-let tray=$('tray');tray.innerHTML='';
-items.forEach((p,i)=>{
-if(p.used)return;
-let slot=document.createElement('button');
-slot.className='piece-slot'+(selected===i?' selected':'');
-slot.setAttribute('aria-label','Drag piece '+(i+1));
-slot.appendChild(makePieceElement(p));
-slot.addEventListener('pointerdown',e=>{
-if(p.used||locked)return;
-e.preventDefault();
-selected=i;
-try{slot.setPointerCapture(e.pointerId)}catch(err){}
-ghost=makePieceElement(p,true);
-const boardCell=board.children[0].getBoundingClientRect();
-const boardGap=parseFloat(getComputedStyle(board).columnGap)||4;
-ghost.style.setProperty('--drag-cell',boardCell.width+'px');
-ghost.style.setProperty('--drag-gap',boardGap+'px');
-document.body.appendChild(ghost);
-let cells=[...ghost.children],chosen=-1,bestDistance=Infinity;
-cells.forEach((el,index)=>{
-if(el.style.visibility==='hidden')return;
-let rect=el.getBoundingClientRect();
-let dx=e.clientX-(rect.left+rect.width/2),dy=e.clientY-(rect.top+rect.height/2);
-let distance=dx*dx+dy*dy;
-if(distance<bestDistance){bestDistance=distance;chosen=index;}
-});
-let width=Math.max(...p.shape.map(x=>x[1]))+1;
-let grabRow=Math.floor(chosen/width),grabCol=chosen%width;
-let grabbed=cells[chosen],rect=grabbed.getBoundingClientRect(),ghostRect=ghost.getBoundingClientRect();
-drag={index:i,startX:e.clientX,startY:e.clientY,moved:false,target:null,grabRow,grabCol,offsetX:rect.left+rect.width/2-ghostRect.left,offsetY:rect.top+rect.height/2-ghostRect.top};
-ghost.style.left=(e.clientX-drag.offsetX)+'px';
-ghost.style.top=(e.clientY-drag.offsetY)+'px';
-$('hint').textContent='Drag the piece onto an empty area.';
-});
-tray.appendChild(slot);
-});
-}
-document.addEventListener('pointermove',updateDrag,{passive:false});
-document.addEventListener('pointerup',endDrag);
-document.addEventListener('pointercancel',endDrag);
-function canPlace(p,r,c){if(!Number.isInteger(r)||!Number.isInteger(c))return false;return p.shape.every(([y,x])=>{let rr=r+y,cc=c+x;return rr>=0&&rr<N&&cc>=0&&cc<N&&!grid[rr][cc]})}
-function place(r,c){if(locked)return;if(selected<0||!items[selected]||items[selected].used){$('hint').textContent='Pick one of the pieces below first.';return}let p=items[selected];if(!canPlace(p,r,c)){$('hint').textContent='That piece does not fit there.';return}
-p.shape.forEach(([y,x])=>{grid[r+y][c+x]=p.color;justPlaced.add((r+y)+','+(c+x))});let earned=p.shape.length*10;let rows=[],cols=[];for(let y=0;y<N;y++)if(grid[y].every(Boolean))rows.push(y);for(let x=0;x<N;x++)if(grid.every(row=>row[x]))cols.push(x);
-if(rows.length||cols.length){combo++;let lineCount=rows.length+cols.length;let cleared=new Set();rows.forEach(y=>{for(let x=0;x<N;x++)cleared.add(y+','+x)});cols.forEach(x=>{for(let y=0;y<N;y++)cleared.add(y+','+x)});let linePoints=lineCount*100;let multiBonus=Math.max(0,lineCount-1)*75;let comboBonus=(combo-1)*50;earned+=linePoints+multiBonus+comboBonus;cleared.forEach(key=>{let [y,x]=key.split(',').map(Number);grid[y][x]=null});$('hint').textContent='+'+earned+' points · '+lineCount+' line'+(lineCount>1?'s':'')+' cleared'+(combo>1?' · '+combo+'× COMBO':'')+'!';toast('+'+earned+' POINTS');}else{combo=0;$('hint').textContent='+'+earned+' points · Nice placement!'}score+=earned;let nextLevel=Math.floor(score/500)+1;if(nextLevel>level){let gained=nextLevel-level;let bonus=gained*150;score+=bonus;level=nextLevel;earned+=bonus;$('hint').textContent='LEVEL UP! +'+bonus+' bonus points';toast('LEVEL '+level+' · +'+bonus+' BONUS');}
-p.used=true;selected=-1;if(score>best){best=score;try{localStorage.setItem('blockora-best',best)}catch(e){}}if(items.every(x=>x.used))fillPieces();stats();render();if(!hasMove()){gameOver()}}
-function hasMove(){return items.some(p=>!p.used&&grid.some((row,r)=>row.some((_,c)=>canPlace(p,r,c))))}
-function gameOver(){locked=true;$('modalTitle').textContent='No more moves';$('modalText').innerHTML='Your score: <b>'+score+'</b><br>Best score: <span class="best">'+best+'</span><br>Level reached: <b>'+level+'</b><br><br>Every great run starts with one more try.';$('modalBtn').textContent='PLAY AGAIN';$('overlay').classList.add('show')}
-function toast(t){let el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),950)}
-function startIntro(){
-const intro=$('intro');
-document.body.classList.remove('intro-active');
-document.body.classList.add('game-ready');
-if(intro){intro.classList.add('hide');setTimeout(()=>intro.remove(),700);}
-}
-window.startBlockoraIntro=startIntro;
-const startButton=$('startBtn');
-if(startButton){
-startButton.addEventListener('click',startIntro);
-startButton.addEventListener('pointerup',startIntro);
-startButton.addEventListener('touchend',startIntro,{passive:true});
-}
-if(document.readyState==='complete'){
-setTimeout(()=>{if(document.body.classList.contains('intro-active'))startIntro()},15000);
-}else{
-window.addEventListener('load',()=>setTimeout(()=>{if(document.body.classList.contains('intro-active'))startIntro()},15000),{once:true});
-}
-$('newBtn').onclick=()=>{locked=false;newGrid()};$('modalBtn').onclick=()=>{locked=false;newGrid()};$('closeBtn').onclick=()=>{$('overlay').classList.remove('show')};
-$('howBtn').onclick=()=>{$('modalTitle').textContent='How to play';$('modalText').innerHTML='1. Drag a piece onto the board. Every block must fit inside an empty cell.<br>2. Each placed block earns <b>10 points</b>.<br>3. Each cleared row or column earns <b>100 points</b>.<br>4. Each extra line cleared together adds <b>75 bonus points</b>.<br>5. Consecutive clears add <b>50 combo points</b> per combo level.<br>6. Every 500 points advances your level and awards <b>150 bonus points</b>.<br><br>Plan ahead and build your streak!';$('modalBtn').textContent='GOT IT';$('modalBtn').onclick=()=>{$('overlay').classList.remove('show');$('modalBtn').textContent='PLAY AGAIN';$('modalBtn').onclick=()=>{locked=false;newGrid()}};$('overlay').classList.add('show')};
-$('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').textContent=sound?'♫':'♪';toast(sound?'Sound on':'Sound off')};
-newGrid();
-})();
+function onPointerMove(event){if(!drag)return;event.preventDefault();latestPointer={x:event.clientX,y:event.clientY};if(!framePending){framePending=true;requestAnimationFrame(()=>{framePending=false;if(drag&&latestPointer)updateDrag(latestPointer.x,latestPointer.y)})}}
+function updateDrag(x,y){if(!drag)return;const d=drag,anchorX=x,anchorY=y-d.lift,ghostX=anchorX-d.grabbedC*d.ghostPitchX-d.ghostW/2,ghostY=anchorY-d.grabbedR*d.ghostPitchY-d.ghostH/2;d.ghost.style.transform=\`translate3d(\${ghostX}px,\${ghostY}px,0)\`;const row=Math.floor((anchorY-d.boardRect.top)/d.boardPitchY)-d.grabbedR,col=Math.floor((anchorX-d.boardRect.left)/d.boardPitchX)-d.grabbedC;d.target={row,col};const key=row+","+col;if(key===lastTargetKey)return;lastTargetKey=key;for(const cell of previewed)cell.classList.remove("preview","invalid");previewed=[];const valid=canPlace(d.shape,row,col);for(const [r,c] of cellsOf(d.shape)){const rr=row+r,cc=col+c;if(rr>=0&&rr<SIZE&&cc>=0&&cc<SIZE){const cell=boardCells[rr*SIZE+cc];cell.classList.add(valid?"preview":"invalid");previewed.push(cell)}}}
+function clearPreview(){for(const cell of previewed)cell.classList.remove("preview","invalid");previewed=[];lastTargetKey=""}
+function stopDragListeners(){document.removeEventListener("pointermove",onPointerMove);document.removeEventListener("pointerup",endDrag);document.removeEventListener("pointercancel",cancelDrag)}
+function endDrag(){if(!drag)return;if(latestPointer)updateDrag(latestPointer.x,latestPointer.y);const current=drag;stopDragListeners();current.ghost.remove();drag=null;clearPreview();latestPointer=null;if(current.target&&canPlace(current.shape,current.target.row,current.target.col)){if(placePiece(current.shape,current.target.row,current.target.col,current.color)){pieces[current.index].used=true;render();checkGameOver()}}else showToast("Can't place there!")}
+function cancelDrag(){if(!drag)return;stopDragListeners();drag.ghost.remove();drag=null;clearPreview();latestPointer=null}
+function newGame(){if(drag)cancelDrag();score=0;combo=0;level=1;makeGrid();makePieces();$("modal").classList.remove("show");$("modalBtn").onclick=newGame;render()}
+$("startBtn").addEventListener("click",()=>{$("intro").classList.add("hide")});
+$("newBtn").addEventListener("click",()=>{$("modalTitle").textContent="NEW GAME?";$("modalText").textContent="Start a fresh game? Your current score will be reset.";$("modalBtn").textContent="START NEW GAME";$("modalBtn").onclick=newGame;$("modal").classList.add("show")});
+$("modalBtn").addEventListener("click",newGame);
+$("howBtn").addEventListener("click",()=>{$("modalTitle").textContent="HOW TO PLAY";$("modalText").textContent="Drag a block from the bottom onto the board. Fill a complete row or column to clear it. Use all three blocks to receive new ones. Keep going for the highest score!";$("modalBtn").textContent="GOT IT";$("modalBtn").onclick=()=>{$("modal").classList.remove("show");$("modalBtn").onclick=newGame};$("modal").classList.add("show")});
+makeGrid();makePieces();render();
 </script>
 </body>
 </html>
