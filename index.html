@@ -155,24 +155,44 @@ return el;
 }
 function updateDrag(e){
 if(!drag)return;
-if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>7)drag.moved=true;
-if(ghost){ghost.style.left=(e.clientX-drag.offsetX)+'px';ghost.style.top=(e.clientY-drag.offsetY)+'px';}
+e.preventDefault();
+if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>6)drag.moved=true;
+if(ghost){
+ghost.style.left=(e.clientX-drag.offsetX)+'px';
+ghost.style.top=(e.clientY-drag.offsetY)+'px';
+}
 clearPreview();
 if(!drag.moved)return;
-const rect=board.getBoundingClientRect(),first=board.children[0];
-const cellRect=first.getBoundingClientRect(),styles=getComputedStyle(board);
-const gap=parseFloat(styles.columnGap)||4,pitch=cellRect.width+gap;
-const rawC=Math.round((e.clientX-rect.left-cellRect.width/2)/pitch);
-const rawR=Math.round((e.clientY-rect.top-cellRect.height/2)/pitch);
-const boardC=Math.max(0,Math.min(N-1,rawC)),boardR=Math.max(0,Math.min(N-1,rawR));
-const p=items[drag.index],r=boardR-drag.grabRow,c=boardC-drag.grabCol;
+
+/* Find the actual board cell nearest the finger.
+   This avoids gaps and small-screen rounding errors hiding the preview. */
+const p=items[drag.index];
+let nearest=-1,nearestDistance=Infinity;
+for(let i=0;i<board.children.length;i++){
+const cell=board.children[i],rect=cell.getBoundingClientRect();
+const dx=e.clientX-(rect.left+rect.width/2);
+const dy=e.clientY-(rect.top+rect.height/2);
+const distance=dx*dx+dy*dy;
+if(distance<nearestDistance){nearestDistance=distance;nearest=i;}
+}
+if(nearest<0){drag.target=null;return;}
+const cell=board.children[nearest],cellRect=cell.getBoundingClientRect();
+const styles=getComputedStyle(board);
+const pitch=cellRect.width+(parseFloat(styles.columnGap)||4);
+if(nearestDistance>(pitch*1.35)*(pitch*1.35)){drag.target=null;return;}
+
+const boardR=Math.floor(nearest/N),boardC=nearest%N;
+const r=boardR-drag.grabRow,c=boardC-drag.grabCol;
 const valid=canPlace(p,r,c);
 drag.target=valid?{r,c}:null;
 p.shape.forEach(([y,x])=>{
 const rr=r+y,cc=c+x;
 if(rr>=0&&rr<N&&cc>=0&&cc<N){
 const el=board.children[rr*N+cc];
-if(el){el.classList.add(valid?'drop-preview':'drop-invalid');previewCells.push(el);}
+if(el){
+el.classList.add(valid?'drop-preview':'drop-invalid');
+previewCells.push(el);
+}
 }
 });
 }
@@ -196,6 +216,7 @@ slot.addEventListener('pointerdown',e=>{
 if(p.used||locked)return;
 e.preventDefault();
 selected=i;
+try{slot.setPointerCapture(e.pointerId)}catch(err){}
 ghost=makePieceElement(p,true);
 const boardCell=board.children[0].getBoundingClientRect();
 const boardGap=parseFloat(getComputedStyle(board).columnGap)||4;
