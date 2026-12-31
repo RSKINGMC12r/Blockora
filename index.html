@@ -19,7 +19,29 @@ body{
   touch-action:pan-y;
 }
 button{font:inherit;cursor:pointer}
-.app{width:min(100%,520px);margin:auto;padding:18px 14px 30px}
+.app{width:min(100%,520px);margin:auto;padding:18px 14px 30px;display:none}
+.home{width:min(100%,520px);margin:auto;padding:24px 16px 36px;min-height:100vh;display:none}
+.home-head{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 30px}
+.home-greeting{font-size:13px;color:var(--muted);margin:0 0 7px}
+.home-title{font-size:30px;font-weight:1000;letter-spacing:1px;margin:0}
+.home-title span{color:var(--accent)}
+.home-sub{font-size:12px;color:var(--muted);line-height:1.6;margin:9px 0 23px}
+.home-card{width:100%;text-align:left;border:1px solid #2b4051;background:linear-gradient(145deg,#1b2a39,#111a25);color:var(--text);border-radius:17px;padding:17px;margin:0 0 11px;display:flex;align-items:center;gap:14px;box-shadow:0 8px 22px #0002}
+.home-card:active{transform:scale(.985)}
+.home-icon{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border-radius:13px;background:#55e6b11a;color:var(--accent);font-size:21px;font-weight:900}
+.home-card strong{display:block;font-size:14px;letter-spacing:.5px}
+.home-card small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.home-arrow{margin-left:auto;color:#8292a8;font-size:20px}
+.home-topstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 22px}
+.home-topstat{padding:12px 7px;text-align:center;border:1px solid #29394a;border-radius:13px;background:#141f2b}
+.home-topstat b{display:block;font-size:19px;color:var(--accent)}
+.home-topstat small{font-size:9px;letter-spacing:1px;color:var(--muted)}
+.home-back{border:1px solid #34485b;background:#172331;color:var(--text);border-radius:11px;padding:10px 13px;font-size:11px;font-weight:800;margin:0 0 20px}
+.home-panel{border:1px solid #2b4051;background:linear-gradient(145deg,#1b2a39,#111a25);border-radius:17px;padding:17px;margin:10px 0}
+.home-panel h3{font-size:14px;margin:0 0 7px}.home-panel p{font-size:12px;line-height:1.6;color:var(--muted);margin:5px 0}
+.progress-track{height:8px;background:#263544;border-radius:8px;overflow:hidden;margin:12px 0 7px}.progress-fill{height:100%;background:linear-gradient(90deg,#2cbf99,#55e6b1);border-radius:8px}
+.home-action{border:0;background:var(--accent);color:#082019;border-radius:11px;padding:12px 16px;font-size:11px;font-weight:900;letter-spacing:1px;margin-top:10px}
+.name-input{width:100%;border:1px solid #34485b;background:#0e1721;color:var(--text);padding:13px;border-radius:10px;font:inherit;margin-top:10px}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
 .brand{font-weight:1000;letter-spacing:3px;font-size:23px}
 .brand span{color:var(--accent)}
@@ -110,8 +132,12 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
     <button class="start-btn" id="startBtn">PLAY NOW</button>
   </div>
 </div>
-<main class="app">
-<header><div class="brand">BLOCK<span>ORA</span></div><div class="small-tag">PUZZLE MODE</div></header>
+<section class="home" id="homeScreen">
+  <div class="home-head"><div><div class="brand">BLOCK<span>ORA</span></div><p class="home-greeting" id="homeGreeting">WELCOME BACK</p></div><div class="small-tag">PLAYER HUB</div></div>
+  <div id="homeContent"></div>
+</section>
+<main class="app" id="gameScreen">
+<header><div class="brand">BLOCK<span>ORA</span></div><button class="small-tag" id="homeBtn">⌂ HOME</button></header>
 <section class="stats">
   <div class="stat"><div class="stat-label">SCORE</div><div class="stat-value" id="score">0</div></div>
   <div class="stat"><div class="stat-label">BEST</div><div class="stat-value" id="best">0</div></div>
@@ -153,6 +179,46 @@ let grid=[],pieces=[],score=0;
 let best=Number(localStorage.getItem("blockoraBest")||0);
 let level=1,combo=0,drag=null,toastTimer=null;
 let boardCells=[],previewed=[],lastTargetKey="",latestPointer=null,framePending=false;
+
+const PROFILE_KEY="blockoraProfile";
+const GAMES_KEY="blockoraGames";
+let profile=JSON.parse(localStorage.getItem(PROFILE_KEY)||'{"name":"Player"}');
+let gamesPlayed=Number(localStorage.getItem(GAMES_KEY)||0);
+function saveProfile(){localStorage.setItem(PROFILE_KEY,JSON.stringify(profile))}
+function showHome(view="main"){
+  $("gameScreen").style.display="none";$("homeScreen").style.display="block";
+  const content=$("homeContent");
+  $("homeGreeting").textContent="WELCOME, "+(profile.name||"PLAYER").toUpperCase();
+  if(view==="main"){
+    content.innerHTML=`
+      <h1 class="home-title">PLAY <span>YOUR WAY.</span></h1>
+      <p class="home-sub">Build your streak, beat your best and keep clearing.</p>
+      <div class="home-topstats"><div class="home-topstat"><b>${best}</b><small>BEST SCORE</small></div><div class="home-topstat"><b>${level}</b><small>LEVEL</small></div><div class="home-topstat"><b>${gamesPlayed}</b><small>GAMES</small></div></div>
+      <button class="home-card" id="endlessBtn"><span class="home-icon">∞</span><span><strong>ENDLESS MODE</strong><small>Play without limits. Beat your high score.</small></span><span class="home-arrow">›</span></button>
+      <button class="home-card" id="goalsBtn"><span class="home-icon">★</span><span><strong>DAILY GOALS</strong><small>Complete goals and track your progress.</small></span><span class="home-arrow">›</span></button>
+      <button class="home-card" id="levelsBtn"><span class="home-icon">▦</span><span><strong>LEVELS</strong><small>Unlock challenges as you improve.</small></span><span class="home-arrow">›</span></button>
+      <button class="home-card" id="accountBtn"><span class="home-icon">◉</span><span><strong>ACCOUNT</strong><small>Player profile and game statistics.</small></span><span class="home-arrow">›</span></button>`;
+    $("endlessBtn").onclick=()=>startMode("ENDLESS");$("goalsBtn").onclick=()=>showHome("goals");$("levelsBtn").onclick=()=>showHome("levels");$("accountBtn").onclick=()=>showHome("account");
+  }else if(view==="goals"){
+    const goals=[{name:"First Steps",desc:"Reach a score of 100 in a game.",now:Math.min(best,100),max:100},{name:"Line Cleaner",desc:"Reach a best score of 250.",now:Math.min(best,250),max:250},{name:"Keep Playing",desc:"Play 5 games.",now:Math.min(gamesPlayed,5),max:5}];
+    content.innerHTML='<button class="home-back" id="backHome">← MAIN MENU</button><h1 class="home-title">DAILY <span>GOALS</span></h1><p class="home-sub">Your progress is saved on this device.</p>'+goals.map(g=>'<div class="home-panel"><h3>'+g.name+'</h3><p>'+g.desc+'</p><div class="progress-track"><div class="progress-fill" style="width:'+(g.now/g.max*100)+'%"></div></div><p>'+g.now+' / '+g.max+(g.now>=g.max?' · COMPLETED':'')+'</p></div>').join("");
+    $("backHome").onclick=()=>showHome();
+  }else if(view==="levels"){
+    const unlocked=Math.min(20,Math.max(1,Math.floor(best/100)+1));
+    content.innerHTML='<button class="home-back" id="backHome">← MAIN MENU</button><h1 class="home-title">LEVEL <span>PATH</span></h1><p class="home-sub">Reach higher best scores to unlock more levels. Each level starts a fresh run.</p>'+Array.from({length:20},(_,i)=>'<div class="home-panel" style="display:flex;align-items:center;gap:13px"><div class="home-icon">'+(i+1)+'</div><div style="flex:1"><h3>LEVEL '+(i+1)+'</h3><p>'+(i<unlocked?'UNLOCKED':'Reach best score '+(i*100)+' to unlock')+'</p></div>'+(i<unlocked?'<button class="home-action levelStart" data-level="'+(i+1)+'">PLAY</button>':'<span style="color:#8292a8">🔒</span>')+'</div>').join("");
+    $("backHome").onclick=()=>showHome();document.querySelectorAll(".levelStart").forEach(b=>b.onclick=()=>startMode("LEVEL "+b.dataset.level));
+  }else{
+    content.innerHTML='<button class="home-back" id="backHome">← MAIN MENU</button><h1 class="home-title">PLAYER <span>ACCOUNT</span></h1><p class="home-sub">Your local BLOCKORA profile.</p><div class="home-panel"><div class="home-icon">◉</div><h3>PLAYER NAME</h3><input class="name-input" id="playerName" maxlength="18" value="'+String(profile.name||"Player").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")+'"><button class="home-action" id="saveName">SAVE NAME</button></div><div class="home-panel"><h3>YOUR STATISTICS</h3><p>Best score: <b>'+best+'</b></p><p>Current level: <b>'+level+'</b></p><p>Games started: <b>'+gamesPlayed+'</b></p></div>';
+    $("backHome").onclick=()=>showHome();$("saveName").onclick=()=>{profile.name=$("playerName").value.trim()||"Player";saveProfile();showHome("account");showToast("PROFILE SAVED")};
+  }
+}
+function startMode(mode){
+  $("homeScreen").style.display="none";$("gameScreen").style.display="block";
+  $("homeBtn").textContent="⌂ HOME";$("homeBtn").onclick=()=>showHome();
+  $("homeBtn").title=mode;
+  newGame();showToast(mode+" STARTED");
+}
+
 function makeGrid(){grid=Array.from({length:SIZE},()=>Array(SIZE).fill(null))}
 function randomPiece(){const shape=SHAPES[Math.floor(Math.random()*SHAPES.length)];return {shape:shape.map(row=>row.slice()),color:COLORS[Math.floor(Math.random()*COLORS.length)],used:false}}
 function makePieces(){pieces=[randomPiece(),randomPiece(),randomPiece()]}
@@ -184,8 +250,8 @@ function clearPreview(){for(const cell of previewed)cell.classList.remove("previ
 function stopDragListeners(){document.removeEventListener("pointermove",onPointerMove);document.removeEventListener("pointerup",endDrag);document.removeEventListener("pointercancel",cancelDrag)}
 function endDrag(){if(!drag)return;if(latestPointer)updateDrag(latestPointer.x,latestPointer.y);const current=drag;stopDragListeners();current.ghost.remove();drag=null;clearPreview();latestPointer=null;if(current.target&&canPlace(current.shape,current.target.row,current.target.col)){if(placePiece(current.shape,current.target.row,current.target.col,current.color)){pieces[current.index].used=true;render();checkGameOver()}}else showToast("Can't place there!")}
 function cancelDrag(){if(!drag)return;stopDragListeners();drag.ghost.remove();drag=null;clearPreview();latestPointer=null}
-function newGame(){if(drag)cancelDrag();score=0;combo=0;level=1;makeGrid();makePieces();$("modal").classList.remove("show");$("modalBtn").onclick=newGame;render()}
-$("startBtn").addEventListener("click",()=>{$("intro").classList.add("hide")});
+function newGame(){if(drag)cancelDrag();gamesPlayed++;localStorage.setItem(GAMES_KEY,gamesPlayed);score=0;combo=0;level=1;makeGrid();makePieces();$("modal").classList.remove("show");$("modalBtn").onclick=newGame;render()}
+$("startBtn").addEventListener("click",()=>{$("intro").classList.add("hide");showHome()});
 $("newBtn").addEventListener("click",()=>{$("modalTitle").textContent="NEW GAME?";$("modalText").textContent="Start a fresh game? Your current score will be reset.";$("modalBtn").textContent="START NEW GAME";$("modalBtn").onclick=newGame;$("modal").classList.add("show")});
 $("modalBtn").addEventListener("click",newGame);
 $("howBtn").addEventListener("click",()=>{$("modalTitle").textContent="HOW TO PLAY";$("modalText").textContent="Drag a block from the bottom onto the board. Fill a complete row or column to clear it. Use all three blocks to receive new ones. Keep going for the highest score!";$("modalBtn").textContent="GOT IT";$("modalBtn").onclick=()=>{$("modal").classList.remove("show");$("modalBtn").onclick=newGame};$("modal").classList.add("show")});
