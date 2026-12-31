@@ -186,16 +186,22 @@ const SHAPES=[
  [[1,1,1],[1,0,0],[1,1,1]]
 ];
 const $=id=>document.getElementById(id);
+// Some mobile previews block localStorage for local files. Never let that stop the game.
+const storage={
+  get(key,fallback=null){try{const value=window.localStorage.getItem(key);return value===null?fallback:value}catch(e){return fallback}},
+  set(key,value){try{window.localStorage.setItem(key,String(value));return true}catch(e){return false}}
+};
 let grid=[],pieces=[],score=0;
-let best=Number(localStorage.getItem("blockoraBest")||0);
+let best=Number(storage.get("blockoraBest","0"))||0;
 let level=1,combo=0,drag=null,toastTimer=null;
 let boardCells=[],previewed=[],lastTargetKey="",latestPointer=null,framePending=false;
 
 const PROFILE_KEY="blockoraProfile";
 const GAMES_KEY="blockoraGames";
-let profile=JSON.parse(localStorage.getItem(PROFILE_KEY)||'{"name":"Player"}');
-let gamesPlayed=Number(localStorage.getItem(GAMES_KEY)||0);
-function saveProfile(){localStorage.setItem(PROFILE_KEY,JSON.stringify(profile))}
+let profile={name:"Player"};
+try{const saved=JSON.parse(storage.get(PROFILE_KEY,'{"name":"Player"}'));if(saved&&typeof saved==="object"&&typeof saved.name==="string")profile=saved}catch(e){}
+let gamesPlayed=Number(storage.get(GAMES_KEY,"0"))||0;
+function saveProfile(){storage.set(PROFILE_KEY,JSON.stringify(profile))}
 function showHome(view="main"){
   $("gameScreen").style.display="none";$("homeScreen").style.display="block";
   const content=$("homeContent");
@@ -238,7 +244,7 @@ function renderTray(){const tray=$("tray");tray.innerHTML="";pieces.forEach((pie
 function render(){renderBoard();renderTray();updateStats()}
 function cellsOf(shape){const cells=[];shape.forEach((row,r)=>row.forEach((v,c)=>{if(v)cells.push([r,c])}));return cells}
 function canPlace(shape,row,col){for(const [r,c] of cellsOf(shape)){const rr=row+r,cc=col+c;if(rr<0||rr>=SIZE||cc<0||cc>=SIZE||grid[rr][cc])return false}return true}
-function placePiece(shape,row,col,color){if(!canPlace(shape,row,col))return false;const cells=cellsOf(shape);cells.forEach(([r,c])=>grid[row+r][col+c]=color);score+=cells.length;const cleared=clearLines();if(cleared>0){combo++;score+=cleared*cleared*10+combo*5;showToast(cleared===1?"NICE!":cleared+" LINES CLEARED!")}else combo=0;level=Math.floor(score/100)+1;if(score>best){best=score;localStorage.setItem("blockoraBest",best)}return true}
+function placePiece(shape,row,col,color){if(!canPlace(shape,row,col))return false;const cells=cellsOf(shape);cells.forEach(([r,c])=>grid[row+r][col+c]=color);score+=cells.length;const cleared=clearLines();if(cleared>0){combo++;score+=cleared*cleared*10+combo*5;showToast(cleared===1?"NICE!":cleared+" LINES CLEARED!")}else combo=0;level=Math.floor(score/100)+1;if(score>best){best=score;storage.set("blockoraBest",best)}return true}
 function clearLines(){const rows=[],cols=[];for(let r=0;r<SIZE;r++)if(grid[r].every(Boolean))rows.push(r);for(let c=0;c<SIZE;c++)if(grid.every(row=>row[c]))cols.push(c);rows.forEach(r=>{for(let c=0;c<SIZE;c++)grid[r][c]=null});cols.forEach(c=>{for(let r=0;r<SIZE;r++)grid[r][c]=null});return rows.length+cols.length}
 function hasMove(){for(const piece of pieces){if(piece.used)continue;for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++)if(canPlace(piece.shape,r,c))return true}return false}
 function checkGameOver(){if(pieces.every(p=>p.used)){makePieces();render()}if(!hasMove()){$("modalTitle").textContent="NO MORE MOVES";$("modalText").textContent="Your final score is "+score+". Ready for another round?";$("modalBtn").textContent="PLAY AGAIN";$("modalBtn").onclick=newGame;$("modal").classList.add("show")}}
@@ -260,7 +266,7 @@ function clearPreview(){for(const cell of previewed)cell.classList.remove("previ
 function stopDragListeners(){document.removeEventListener("pointermove",onPointerMove);document.removeEventListener("pointerup",endDrag);document.removeEventListener("pointercancel",cancelDrag)}
 function endDrag(){if(!drag)return;if(latestPointer)updateDrag(latestPointer.x,latestPointer.y);const current=drag;stopDragListeners();current.ghost.remove();drag=null;clearPreview();latestPointer=null;if(current.target&&canPlace(current.shape,current.target.row,current.target.col)){if(placePiece(current.shape,current.target.row,current.target.col,current.color)){pieces[current.index].used=true;render();checkGameOver()}}else showToast("Can't place there!")}
 function cancelDrag(){if(!drag)return;stopDragListeners();drag.ghost.remove();drag=null;clearPreview();latestPointer=null}
-function newGame(){if(drag)cancelDrag();gamesPlayed++;localStorage.setItem(GAMES_KEY,gamesPlayed);score=0;combo=0;level=1;makeGrid();makePieces();$("modal").classList.remove("show");$("modalBtn").onclick=newGame;render()}
+function newGame(){if(drag)cancelDrag();gamesPlayed++;storage.set(GAMES_KEY,gamesPlayed);score=0;combo=0;level=1;makeGrid();makePieces();$("modal").classList.remove("show");$("modalBtn").onclick=newGame;render()}
 $("startBtn").addEventListener("click",()=>{$("intro").classList.add("hide");showHome()});
 $("newBtn").addEventListener("click",()=>{$("modalTitle").textContent="NEW GAME?";$("modalText").textContent="Start a fresh game? Your current score will be reset.";$("modalBtn").textContent="START NEW GAME";$("modalBtn").onclick=newGame;$("modal").classList.add("show")});
 $("modalBtn").addEventListener("click",newGame);
