@@ -20,28 +20,39 @@ body{
 }
 button{font:inherit;cursor:pointer}
 .app{width:min(100%,520px);margin:auto;padding:18px 14px 30px;display:none}
-.home{width:min(100%,520px);margin:auto;padding:24px 16px 36px;min-height:100vh;display:none}
-.home-head{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 30px}
-.home-greeting{font-size:13px;color:var(--muted);margin:0 0 7px}
-.home-title{font-size:30px;font-weight:1000;letter-spacing:1px;margin:0}
-.home-title span{color:var(--accent)}
-.home-sub{font-size:12px;color:var(--muted);line-height:1.6;margin:9px 0 23px}
-.home-card{width:100%;text-align:left;border:1px solid #2b4051;background:linear-gradient(145deg,#1b2a39,#111a25);color:var(--text);border-radius:17px;padding:17px;margin:0 0 11px;display:flex;align-items:center;gap:14px;box-shadow:0 8px 22px #0002}
-.home-card:active{transform:scale(.985)}
-.home-icon{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border-radius:13px;background:#55e6b11a;color:var(--accent);font-size:21px;font-weight:900}
-.home-card strong{display:block;font-size:14px;letter-spacing:.5px}
-.home-card small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
-.home-arrow{margin-left:auto;color:#8292a8;font-size:20px}
-.home-topstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 22px}
-.home-topstat{padding:12px 7px;text-align:center;border:1px solid #29394a;border-radius:13px;background:#141f2b}
-.home-topstat b{display:block;font-size:19px;color:var(--accent)}
-.home-topstat small{font-size:9px;letter-spacing:1px;color:var(--muted)}
-.home-back{border:1px solid #34485b;background:#172331;color:var(--text);border-radius:11px;padding:10px 13px;font-size:11px;font-weight:800;margin:0 0 20px}
-.home-panel{border:1px solid #2b4051;background:linear-gradient(145deg,#1b2a39,#111a25);border-radius:17px;padding:17px;margin:10px 0}
-.home-panel h3{font-size:14px;margin:0 0 7px}.home-panel p{font-size:12px;line-height:1.6;color:var(--muted);margin:5px 0}
-.progress-track{height:8px;background:#263544;border-radius:8px;overflow:hidden;margin:12px 0 7px}.progress-fill{height:100%;background:linear-gradient(90deg,#2cbf99,#55e6b1);border-radius:8px}
-.home-action{border:0;background:var(--accent);color:#082019;border-radius:11px;padding:12px 16px;font-size:11px;font-weight:900;letter-spacing:1px;margin-top:10px}
+.home{width:min(100%,520px);margin:auto;padding:20px 15px 38px;min-height:100vh;display:none;position:relative;overflow:hidden}
+.home:before{content:"";position:fixed;width:320px;height:320px;right:-170px;top:110px;border-radius:50%;background:#55e6b10d;filter:blur(4px);pointer-events:none}
+.home-head{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 24px;position:relative;z-index:1}
+.home-greeting{font-size:10px;color:var(--muted);margin:6px 0 0;letter-spacing:1.7px}
+.home-title{font-size:30px;font-weight:1000;letter-spacing:1px;margin:0}.home-title span{color:var(--accent)}
+.home-sub{font-size:11px;color:var(--muted);line-height:1.6;margin:9px 0 23px}
+.hero{position:relative;overflow:hidden;padding:23px 19px 20px;border:1px solid #345064;border-radius:22px;background:linear-gradient(135deg,#1c3544 0%,#142333 54%,#17202e 100%);box-shadow:0 16px 35px #0004;margin-bottom:15px}
+.hero:before{content:"";position:absolute;width:170px;height:170px;border:1px solid #55e6b12b;border-radius:50%;right:-42px;top:-58px;box-shadow:0 0 0 18px #55e6b10a,0 0 0 38px #55e6b108}
+.hero:after{content:"";position:absolute;width:60px;height:60px;background:#55e6b11c;transform:rotate(35deg);right:45px;bottom:-35px;border-radius:12px}
+.hero-kicker{font-size:9px;letter-spacing:2.5px;color:var(--accent);font-weight:900}
+.hero h1{font-size:32px;line-height:1.05;letter-spacing:1px;margin:12px 0 8px;max-width:270px}.hero h1 span{color:var(--accent)}
+.hero p{font-size:11px;color:#a4b5c5;line-height:1.6;max-width:235px;margin:0 0 17px}
+.play-cta{position:relative;z-index:1;display:inline-flex;align-items:center;gap:10px;border:0;border-radius:12px;padding:13px 17px;background:linear-gradient(135deg,#67f0bd,#36c99e);color:#082019;font-size:11px;font-weight:1000;letter-spacing:1.3px;box-shadow:0 7px 22px #55e6b133}.play-cta span{font-size:16px}
+.hero-blocks{position:absolute;right:13px;bottom:24px;width:115px;height:105px;transform:rotate(-8deg);opacity:.95}
+.hero-blocks i{position:absolute;width:25px;height:25px;border-radius:6px;background:#55e6b1;box-shadow:inset 0 3px 5px #ffffff55,0 5px 10px #0004}
+.hero-blocks i:nth-child(1){left:30px;top:0;background:#56a9ff}.hero-blocks i:nth-child(2){left:58px;top:0;background:#56a9ff}.hero-blocks i:nth-child(3){left:30px;top:28px;background:#55e6b1}.hero-blocks i:nth-child(4){left:58px;top:28px;background:#55e6b1}.hero-blocks i:nth-child(5){left:58px;top:56px;background:#ffb85c}.hero-blocks i:nth-child(6){left:86px;top:56px;background:#ffb85c}
+.home-section-head{display:flex;align-items:center;justify-content:space-between;margin:21px 3px 10px}.home-section-head strong{font-size:11px;letter-spacing:1.8px}.home-section-head small{font-size:9px;color:var(--muted);letter-spacing:1px}
+.home-topstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px}
+.home-topstat{padding:12px 7px;text-align:left;border:1px solid #29394a;border-radius:13px;background:linear-gradient(145deg,#1a2836,#121b26)}
+.home-topstat b{display:block;font-size:19px;color:var(--accent);margin-bottom:4px}.home-topstat small{font-size:8px;letter-spacing:1.2px;color:var(--muted)}
+.home-card{width:100%;text-align:left;border:1px solid #2b4051;background:linear-gradient(145deg,#1b2a39,#111a25);color:var(--text);border-radius:15px;padding:14px;margin:0 0 9px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 22px #0002;transition:transform .16s,border-color .16s}
+.home-card:active{transform:scale(.98);border-color:var(--accent)}
+.home-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:#55e6b11a;color:var(--accent);font-size:20px;font-weight:900}
+.home-card strong{display:block;font-size:12px;letter-spacing:.7px}.home-card small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.home-arrow{margin-left:auto;color:#8292a8;font-size:20px}
+.home-back{border:1px solid #34485b;background:#172331;color:var(--text);border-radius:11px;padding:10px 13px;font-size:10px;font-weight:800;margin:0 0 20px}
+.home-panel{border:1px solid #2b4051;background:linear-gradient(145deg,#1b2a39,#111a25);border-radius:16px;padding:16px;margin:10px 0}
+.home-panel h3{font-size:13px;margin:0 0 7px}.home-panel p{font-size:11px;line-height:1.6;color:var(--muted);margin:5px 0}
+.progress-track{height:7px;background:#263544;border-radius:8px;overflow:hidden;margin:12px 0 7px}.progress-fill{height:100%;background:linear-gradient(90deg,#2cbf99,#55e6b1);border-radius:8px;transition:width .4s}
+.home-action{border:0;background:var(--accent);color:#082019;border-radius:10px;padding:11px 13px;font-size:10px;font-weight:900;letter-spacing:1px;margin-top:8px}
 .name-input{width:100%;border:1px solid #34485b;background:#0e1721;color:var(--text);padding:13px;border-radius:10px;font:inherit;margin-top:10px}
+.level-track{position:relative;padding-left:13px}.level-track:before{content:"";position:absolute;left:33px;top:28px;bottom:28px;width:2px;background:linear-gradient(#55e6b1,#33485a)}
+.level-node{position:relative;z-index:1;display:flex;align-items:center;gap:12px;margin:10px 0;padding:12px;border:1px solid #2b4051;border-radius:14px;background:#15212d}.level-node.locked{opacity:.55}
+
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
 .brand{font-weight:1000;letter-spacing:3px;font-size:23px}
 .brand span{color:var(--accent)}
@@ -191,17 +202,16 @@ function showHome(view="main"){
   $("homeGreeting").textContent="WELCOME, "+(profile.name||"PLAYER").toUpperCase();
   if(view==="main"){
     content.innerHTML=`
-      <h1 class="home-title">PLAY <span>YOUR WAY.</span></h1>
-      <p class="home-sub">Build your streak, beat your best and keep clearing.</p>
-      <div class="home-topstats"><div class="home-topstat"><b>${best}</b><small>BEST SCORE</small></div><div class="home-topstat"><b>${level}</b><small>LEVEL</small></div><div class="home-topstat"><b>${gamesPlayed}</b><small>GAMES</small></div></div>
-      <button class="home-card" id="endlessBtn"><span class="home-icon">∞</span><span><strong>ENDLESS MODE</strong><small>Play without limits. Beat your high score.</small></span><span class="home-arrow">›</span></button>
-      <button class="home-card" id="goalsBtn"><span class="home-icon">★</span><span><strong>DAILY GOALS</strong><small>Complete goals and track your progress.</small></span><span class="home-arrow">›</span></button>
-      <button class="home-card" id="levelsBtn"><span class="home-icon">▦</span><span><strong>LEVELS</strong><small>Unlock challenges as you improve.</small></span><span class="home-arrow">›</span></button>
-      <button class="home-card" id="accountBtn"><span class="home-icon">◉</span><span><strong>ACCOUNT</strong><small>Player profile and game statistics.</small></span><span class="home-arrow">›</span></button>`;
+      <div class="hero"><div class="hero-kicker">YOUR NEXT MOVE STARTS HERE</div><h1>THINK FAST.<br><span>BUILD BIG.</span></h1><p>Clear the board, build your streak and chase your personal best.</p><button class="play-cta" id="endlessBtn"><span>▶</span> PLAY ENDLESS</button><div class="hero-blocks"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="home-topstats"><div class="home-topstat"><b>${best}</b><small>PERSONAL BEST</small></div><div class="home-topstat"><b>${Math.min(20,Math.max(1,Math.floor(best/100)+1))}</b><small>UNLOCKED LEVEL</small></div><div class="home-topstat"><b>${gamesPlayed}</b><small>GAMES PLAYED</small></div></div>
+      <div class="home-section-head"><strong>YOUR JOURNEY</strong><small>KEEP PROGRESSING</small></div>
+      <button class="home-card" id="goalsBtn"><span class="home-icon">✦</span><span><strong>GOALS & MISSIONS</strong><small>Track score and play milestones.</small></span><span class="home-arrow">›</span></button>
+      <button class="home-card" id="levelsBtn"><span class="home-icon">▦</span><span><strong>LEVEL MAP</strong><small>Unlock new stages with your best score.</small></span><span class="home-arrow">›</span></button>
+      <button class="home-card" id="accountBtn"><span class="home-icon">◉</span><span><strong>PLAYER PROFILE</strong><small>Customize your identity and view stats.</small></span><span class="home-arrow">›</span></button>`;
     $("endlessBtn").onclick=()=>startMode("ENDLESS");$("goalsBtn").onclick=()=>showHome("goals");$("levelsBtn").onclick=()=>showHome("levels");$("accountBtn").onclick=()=>showHome("account");
   }else if(view==="goals"){
     const goals=[{name:"First Steps",desc:"Reach a score of 100 in a game.",now:Math.min(best,100),max:100},{name:"Line Cleaner",desc:"Reach a best score of 250.",now:Math.min(best,250),max:250},{name:"Keep Playing",desc:"Play 5 games.",now:Math.min(gamesPlayed,5),max:5}];
-    content.innerHTML='<button class="home-back" id="backHome">← MAIN MENU</button><h1 class="home-title">DAILY <span>GOALS</span></h1><p class="home-sub">Your progress is saved on this device.</p>'+goals.map(g=>'<div class="home-panel"><h3>'+g.name+'</h3><p>'+g.desc+'</p><div class="progress-track"><div class="progress-fill" style="width:'+(g.now/g.max*100)+'%"></div></div><p>'+g.now+' / '+g.max+(g.now>=g.max?' · COMPLETED':'')+'</p></div>').join("");
+    content.innerHTML='<button class="home-back" id="backHome">← MAIN MENU</button><h1 class="home-title">GOALS <span>& MISSIONS</span></h1><p class="home-sub">Long-term milestones that track your progress on this device.</p>'+goals.map(g=>'<div class="home-panel"><h3>'+g.name+'</h3><p>'+g.desc+'</p><div class="progress-track"><div class="progress-fill" style="width:'+(g.now/g.max*100)+'%"></div></div><p>'+g.now+' / '+g.max+(g.now>=g.max?' · COMPLETED':'')+'</p></div>').join("");
     $("backHome").onclick=()=>showHome();
   }else if(view==="levels"){
     const unlocked=Math.min(20,Math.max(1,Math.floor(best/100)+1));
